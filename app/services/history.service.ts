@@ -28,6 +28,8 @@ function toReadingHistory(row: ReadingHistoryResponse): ReadingHistory {
     audioUrl: row.audioUrl,
     imageUrl: row.imageUrl,
     sourceMimeType: row.sourceMimeType,
+    pageCount: row.pageCount ?? 1,
+    pagesData: row.pages ?? null,
     voice: row.voice,
     lang: row.metaDevice?.lang,
     remark: row.remark,

@@ -7,13 +7,18 @@ import {
 } from "~/services/ocr-tts.service";
 import type {
   OcrLang,
+  ReadingHistoryPage,
   ReadingHistoryResponse,
   ReadingJobStatus,
   TtsVoice,
 } from "~/types/domain";
 
-const MAX_BYTES = 10 * 1024 * 1024; // 10 MB (matches NestJS & FastAPI limit)
-const ALLOWED_MIME_TYPES = new Set(["image/png", "image/jpeg"]);
+const MAX_BYTES = 15 * 1024 * 1024; // 15 MB (supports PDFs up to 15MB)
+const ALLOWED_MIME_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "application/pdf",
+]);
 const POLL_INTERVAL_MS = 1500;
 const MAX_POLL_ATTEMPTS = 160; // ~4 minutes max
 const SESSION_STORAGE_KEY = "smart-reading:ocr-tts-state";
@@ -45,6 +50,9 @@ interface PersistedSessionState {
   progress: number;
   text: string;
   audioUrl: string;
+  pageCount: number;
+  currentPage: number;
+  pages: ReadingHistoryPage[];
   remark: string | null;
   error: OcrError | null;
   errorMessage: string | null;
@@ -57,6 +65,7 @@ export interface OcrTtsStore extends PersistedSessionState {
   setVoice: (voice: TtsVoice) => void;
   setSent: (sent: boolean) => void;
   setText: (text: string) => void;
+  setCurrentPage: (page: number) => void;
   pick: (f: File) => void;
   convert: (lang?: OcrLang, voice?: TtsVoice) => Promise<void>;
   retry: () => Promise<void>;
@@ -101,6 +110,9 @@ function saveSessionState(state: OcrTtsStore) {
       progress: state.progress,
       text: state.text,
       audioUrl: state.audioUrl,
+      pageCount: state.pageCount,
+      currentPage: state.currentPage,
+      pages: state.pages,
       remark: state.remark,
       error: state.error,
       errorMessage: state.errorMessage,
@@ -146,9 +158,29 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
 
     if (job.status === "COMPLETED") {
       isPollingActive = false;
+      const pages =
+        job.pages ??
+        (job.extractedText
+          ? [
+              {
+                pageNumber: 1,
+                text: job.extractedText,
+                audioUrl: job.audioUrl,
+              },
+            ]
+          : []);
+      const pageCount = job.pageCount ?? (pages.length || 1);
+      const currentPage = 1;
+      const activeText = pages[0]?.text ?? job.extractedText ?? "";
+      const activeAudioUrl = pages[0]?.audioUrl ?? job.audioUrl ?? "";
+
       updateState({
         ...patch,
-        audioUrl: job.audioUrl ?? "",
+        pageCount,
+        pages,
+        currentPage,
+        text: activeText,
+        audioUrl: activeAudioUrl,
         progress: 100,
         phase: "done",
         error: null,
@@ -218,6 +250,9 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
     progress: initialPersisted.progress ?? 0,
     text: initialPersisted.text ?? "",
     audioUrl: initialPersisted.audioUrl ?? "",
+    pageCount: initialPersisted.pageCount ?? 1,
+    currentPage: initialPersisted.currentPage ?? 1,
+    pages: initialPersisted.pages ?? [],
     remark: initialPersisted.remark ?? null,
     error: initialPersisted.error ?? null,
     errorMessage: initialPersisted.errorMessage ?? null,
@@ -226,6 +261,18 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
     setVoice: (voice) => updateState({ voice }),
     setSent: (sent) => set({ sent }),
     setText: (text) => updateState({ text, sent: false }),
+
+    setCurrentPage: (page: number) => {
+      const { pages, pageCount } = get();
+      if (page < 1 || (pageCount && page > pageCount)) return;
+      const targetPage = pages.find((p) => p.pageNumber === page);
+      updateState({
+        currentPage: page,
+        text: targetPage?.text ?? get().text,
+        audioUrl: targetPage?.audioUrl ?? get().audioUrl,
+        sent: false,
+      });
+    },
 
     pick: (f: File) => {
       stopPolling();
@@ -254,6 +301,9 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
         progress: 0,
         text: "",
         audioUrl: "",
+        pageCount: 1,
+        currentPage: 1,
+        pages: [],
         remark: null,
         sent: false,
       });
@@ -372,6 +422,9 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
         progress: 0,
         text: "",
         audioUrl: "",
+        pageCount: 1,
+        currentPage: 1,
+        pages: [],
         remark: null,
         error: null,
         errorMessage: null,

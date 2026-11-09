@@ -170,4 +170,51 @@ describe("Frontend Integration - Reading Workflows", () => {
       expect(screen.getAllByText("Khoiri")).toHaveLength(2);
     });
   });
+
+  it("Integration 4: Multi-page PDF upload renders page switcher and navigates between pages", async () => {
+    vi.mocked(createOcrTtsJob).mockResolvedValue({
+      historyId: "hist-pdf-1",
+      name: "guide.pdf",
+      extractedText: "Bab 1: Pengenalan Smart Reading\n\nBab 2: Panduan Penggunaan",
+      pageCount: 2,
+      pages: [
+        { pageNumber: 1, text: "Bab 1: Pengenalan Smart Reading", audioUrl: "https://s3.mock/p1.mp3" },
+        { pageNumber: 2, text: "Bab 2: Panduan Penggunaan", audioUrl: "https://s3.mock/p2.mp3" },
+      ],
+      audioUrl: "https://s3.mock/p1.mp3",
+      imageUrl: null,
+      voice: "female",
+      status: "COMPLETED",
+      remark: null,
+      createdAt: "2026-11-09T00:00:00Z",
+    });
+
+    render(
+      <MemoryRouter>
+        <OcrTtsPanel />
+      </MemoryRouter>,
+    );
+
+    const pdfFile = new File([new Uint8Array(100)], "guide.pdf", { type: "application/pdf" });
+    useOcrTtsStore.getState().pick(pdfFile);
+
+    const convertBtn = screen.getByRole("button", { name: /convert to speech/i });
+    await userEvent.click(convertBtn);
+
+    // Verify Page 1 text and switcher are visible
+    await waitFor(() => {
+      expect(screen.getByText("Bab 1: Pengenalan Smart Reading")).toBeInTheDocument();
+      expect(screen.getByText("Page 1 of 2")).toBeInTheDocument();
+    });
+
+    // Click Next Page button
+    const nextBtn = screen.getByTitle(/next page/i);
+    await userEvent.click(nextBtn);
+
+    // Verify Page 2 text is now active
+    await waitFor(() => {
+      expect(screen.getByText("Bab 2: Panduan Penggunaan")).toBeInTheDocument();
+      expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
+    });
+  });
 });

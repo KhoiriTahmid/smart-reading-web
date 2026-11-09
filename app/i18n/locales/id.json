@@ -43,8 +43,11 @@
       "copy": "Salin",
       "copied": "Tersalin",
       "sourceImage": "Gambar Asli",
+      "sourcePdf": "PDF Sumber",
       "openFull": "Buka",
-      "noImage": "Tidak ada pratinjau gambar"
+      "openPdf": "Buka PDF di Tab Baru",
+      "noImage": "Tidak ada pratinjau gambar",
+      "noPdf": "Tidak ada pratinjau PDF"
     }
   },
   "ocrTts": "OCR ke Suara",
@@ -204,9 +207,9 @@
     "avg": "Rata-rata: {{value}} WPM"
   },
   "ocr": {
-    "upload": "Unggah Gambar",
-    "drop": "Jatuhkan gambar di sini untuk mengunggah",
-    "hint": "Didukung: PNG, JPG (maks 10MB)",
+    "upload": "Unggah File",
+    "drop": "Jatuhkan gambar atau PDF di sini untuk mengunggah",
+    "hint": "Didukung: PNG, JPG, PDF (maks 15MB)",
     "lang": "Bahasa Teks",
     "langs": {
       "id": "Indonesia",
@@ -224,13 +227,19 @@
     "running": "Mengonversi...",
     "stages": {
       "pending": "Dalam antrean pemrosesan...",
-      "ocr": "Mengekstrak teks dari gambar (OCR)...",
+      "ocr": "Mengekstrak teks (OCR)...",
       "tts": "Menghasilkan suara (TTS)..."
     },
     "done": "Konversi selesai",
     "ready": "Siap dikonversi",
     "waiting": "Menunggu unggahan",
     "result": "Hasil",
+    "pageInfo": "Halaman {{current}} dari {{total}}",
+    "prevPage": "Halaman Sebelumnya",
+    "nextPage": "Halaman Berikutnya",
+    "playAll": "Putar Semua Halaman",
+    "pauseAll": "Jeda Semua",
+    "pageAudioBadge": "Halaman {{current}} / {{total}}",
     "text": "Teks Terekstrak",
     "textPlaceholder": "Teks terekstrak akan muncul di sini...",
     "audio": "Output Audio",
@@ -239,8 +248,8 @@
     "send": "Kirim ke Perangkat",
     "sent": "Terkirim",
     "errors": {
-      "badType": "Hanya gambar PNG atau JPG yang diizinkan",
-      "tooBig": "Ukuran file terlalu besar (maks 10MB)",
+      "badType": "Hanya file PNG, JPG, atau PDF yang diizinkan",
+      "tooBig": "Ukuran file terlalu besar (maks 15MB)",
       "failed": "Konversi gagal. Silakan coba lagi.",
       "invalid_file": "Format file tidak valid",
       "file_too_large": "File terlalu besar",

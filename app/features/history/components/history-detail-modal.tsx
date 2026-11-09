@@ -1,13 +1,18 @@
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   ExternalLink,
+  FileText,
   Loader2,
+  Pause,
+  Play,
   RotateCcw,
   Send,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge, type BadgeTone } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -42,6 +47,59 @@ export function HistoryDetailModal({
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
+  const [selectedPage, setSelectedPage] = useState(1);
+  const [isPlayingAll, setIsPlayingAll] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    setSelectedPage(1);
+    setIsPlayingAll(false);
+  }, [item?.id]);
+
+  const totalPages = detail?.pageCount ?? detail?.pagesData?.length ?? 1;
+  const activePage = detail?.pagesData?.find((p) => p.pageNumber === selectedPage);
+  const currentText = activePage?.text ?? detail?.extractedText ?? "";
+  const currentAudio = activePage?.audioUrl ?? detail?.audioUrl ?? "";
+
+  const isPdf = Boolean(
+    detail?.sourceMimeType === "application/pdf" ||
+      detail?.title?.toLowerCase().endsWith(".pdf") ||
+      detail?.imageUrl?.toLowerCase().includes(".pdf"),
+  );
+
+  useEffect(() => {
+    if (isPlayingAll && audioRef.current && currentAudio) {
+      audioRef.current.load();
+      const playPromise = audioRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Ignore autoplay restriction or interaction cancellation
+        });
+      }
+    }
+  }, [currentAudio, isPlayingAll]);
+
+  const handleTogglePlayAll = () => {
+    if (isPlayingAll) {
+      setIsPlayingAll(false);
+      audioRef.current?.pause();
+    } else {
+      setIsPlayingAll(true);
+      if (audioRef.current) {
+        audioRef.current.play().catch(() => {});
+      }
+    }
+  };
+
+  const handleAudioEnded = () => {
+    if (isPlayingAll) {
+      if (selectedPage < totalPages) {
+        setSelectedPage((prev) => prev + 1);
+      } else {
+        setIsPlayingAll(false);
+      }
+    }
+  };
 
   const fmt = useMemo(
     () =>
@@ -93,9 +151,9 @@ export function HistoryDetailModal({
     : 0;
 
   const copyText = async () => {
-    if (!detail.extractedText) return;
+    if (!currentText) return;
     try {
-      await navigator.clipboard.writeText(detail.extractedText);
+      await navigator.clipboard.writeText(currentText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -224,41 +282,121 @@ export function HistoryDetailModal({
             </div>
           )}
 
-          {/* Audio Player Section */}
+          {/* Audio Player Section (on top of pagination) */}
           <div className="bg-soft flex flex-col gap-2.5 rounded-xl p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold">
-                {t("ocr.audio", { defaultValue: "Audio Output" })}
-              </span>
-              {sent && (
-                <Badge tone="ok">
-                  {t("ocr.sent", { defaultValue: "Sent" })}
-                </Badge>
-              )}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold">
+                  {t("ocr.audio", { defaultValue: "Audio Output" })}
+                </span>
+                {totalPages > 1 && (
+                  <Badge tone={isPlayingAll ? "ok" : "info"}>
+                    {t("ocr.pageAudioBadge", {
+                      current: selectedPage,
+                      total: totalPages,
+                      defaultValue: `Page ${selectedPage} / ${totalPages}`,
+                    })}
+                  </Badge>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {totalPages > 1 && (
+                  <Button
+                    size="sm"
+                    variant={isPlayingAll ? "accent" : "ghost"}
+                    onClick={handleTogglePlayAll}
+                    className="h-7 gap-1 px-2.5 text-xs font-medium"
+                    title={
+                      isPlayingAll
+                        ? t("ocr.pauseAll", { defaultValue: "Pause continuous playback" })
+                        : t("ocr.playAll", { defaultValue: "Play all pages continuously" })
+                    }
+                  >
+                    {isPlayingAll ? (
+                      <>
+                        <Pause className="size-3.5" />
+                        <span>{t("ocr.pauseAll", { defaultValue: "Pause All" })}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="size-3.5" />
+                        <span>{t("ocr.playAll", { defaultValue: "Play All Pages" })}</span>
+                      </>
+                    )}
+                  </Button>
+                )}
+                {sent && (
+                  <Badge tone="ok">
+                    {t("ocr.sent", { defaultValue: "Sent" })}
+                  </Badge>
+                )}
+              </div>
             </div>
-            {detail.audioUrl ? (
+
+            {currentAudio ? (
               <audio
+                ref={audioRef}
                 controls
-                src={detail.audioUrl}
+                src={currentAudio}
                 className="w-full"
+                onEnded={handleAudioEnded}
               />
             ) : (
               <p className="text-mute text-xs">
                 {t("history.modal.noAudio", {
-                  defaultValue: "No synthesized audio available for this entry.",
+                  defaultValue: "No synthesized audio available for this page.",
                 })}
               </p>
             )}
           </div>
 
-          {/* Extracted Text & Source Image */}
+          {/* Multi-page switcher (pagination section) */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between rounded-xl bg-soft px-3.5 py-2 text-xs">
+              <span className="font-semibold text-mute">
+                {t("ocr.pageInfo", {
+                  current: selectedPage,
+                  total: totalPages,
+                  defaultValue: `Page ${selectedPage} of ${totalPages}`,
+                })}
+              </span>
+              <div className="flex items-center gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={selectedPage <= 1}
+                  onClick={() => setSelectedPage((p) => Math.max(1, p - 1))}
+                  title={t("ocr.prevPage", { defaultValue: "Previous Page" })}
+                >
+                  <ChevronLeft className="size-4" />
+                </Button>
+                <span className="px-2 font-medium">
+                  {selectedPage} / {totalPages}
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={selectedPage >= totalPages}
+                  onClick={() =>
+                    setSelectedPage((p) => Math.min(totalPages, p + 1))
+                  }
+                  title={t("ocr.nextPage", { defaultValue: "Next Page" })}
+                >
+                  <ChevronRight className="size-4" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Extracted Text & Source Document (PDF or Image) */}
           <div className="grid gap-4 lg:grid-cols-[1fr_220px]">
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">
                   {t("ocr.text", { defaultValue: "Extracted Text" })}
                 </span>
-                {detail.extractedText && (
+                {currentText && (
                   <Button size="sm" variant="ghost" onClick={() => void copyText()}>
                     {copied ? (
                       <Check className="size-3.5" />
@@ -272,7 +410,7 @@ export function HistoryDetailModal({
                 )}
               </div>
               <div className="border-line bg-bg max-h-64 min-h-36 overflow-y-auto rounded-xl border p-3.5 text-sm leading-relaxed whitespace-pre-wrap">
-                {detail.extractedText || (
+                {currentText || (
                   <span className="text-mute italic">
                     {t("history.modal.noText", {
                       defaultValue: "No extracted text available.",
@@ -285,9 +423,11 @@ export function HistoryDetailModal({
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold">
-                  {t("history.modal.sourceImage", {
-                    defaultValue: "Source Image",
-                  })}
+                  {isPdf
+                    ? t("history.modal.sourcePdf", { defaultValue: "Source PDF" })
+                    : t("history.modal.sourceImage", {
+                        defaultValue: "Source Image",
+                      })}
                 </span>
                 {detail.imageUrl && (
                   <a
@@ -296,29 +436,63 @@ export function HistoryDetailModal({
                     rel="noreferrer"
                     className="text-acc inline-flex items-center gap-1 text-xs font-medium hover:underline"
                   >
-                    {t("history.modal.openFull", { defaultValue: "Open" })}
+                    {isPdf
+                      ? t("history.modal.openPdf", { defaultValue: "Open PDF" })
+                      : t("history.modal.openFull", { defaultValue: "Open" })}
                     <ExternalLink className="size-3" />
                   </a>
                 )}
               </div>
               {detail.imageUrl ? (
-                <a
-                  href={detail.imageUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="border-line bg-soft flex h-64 items-center justify-center overflow-hidden rounded-xl border"
-                >
-                  <img
-                    src={detail.imageUrl}
-                    alt={detail.title}
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </a>
+                isPdf ? (
+                  <div className="border-line bg-soft relative flex h-64 w-full flex-col overflow-hidden rounded-xl border">
+                    <object
+                      data={detail.imageUrl}
+                      type="application/pdf"
+                      className="h-full w-full"
+                    >
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center">
+                        <FileText className="size-8 text-acc" />
+                        <p className="line-clamp-2 text-xs font-medium text-mute">
+                          {detail.title || "PDF Document"}
+                        </p>
+                        <a
+                          href={detail.imageUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-acc px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90"
+                        >
+                          <ExternalLink className="size-3" />
+                          {t("history.modal.openPdf", {
+                            defaultValue: "Open PDF in New Tab",
+                          })}
+                        </a>
+                      </div>
+                    </object>
+                  </div>
+                ) : (
+                  <a
+                    href={detail.imageUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="border-line bg-soft flex h-64 items-center justify-center overflow-hidden rounded-xl border p-1"
+                  >
+                    <img
+                      src={detail.imageUrl}
+                      alt={detail.title}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </a>
+                )
               ) : (
                 <div className="border-line bg-soft text-mute flex h-36 items-center justify-center rounded-xl border text-xs">
-                  {t("history.modal.noImage", {
-                    defaultValue: "No image preview",
-                  })}
+                  {isPdf
+                    ? t("history.modal.noPdf", {
+                        defaultValue: "No PDF preview",
+                      })
+                    : t("history.modal.noImage", {
+                        defaultValue: "No image preview",
+                      })}
                 </div>
               )}
             </div>
@@ -328,12 +502,12 @@ export function HistoryDetailModal({
         {/* Footer Actions */}
         <div className="border-line flex flex-wrap items-center justify-between gap-2 border-t px-6 py-3.5">
           <div className="flex flex-wrap gap-2">
-            {detail.extractedText && (
+            {currentText && (
               <Button
                 size="sm"
                 variant="primary"
                 onClick={() => {
-                  send({ type: "play_text", text: detail.extractedText! });
+                  send({ type: "play_text", text: currentText });
                   setSent(true);
                 }}
               >

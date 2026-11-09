@@ -1,4 +1,12 @@
-import { RotateCcw, Send, Square, Upload, Volume2 } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  Send,
+  Square,
+  Upload,
+  Volume2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "~/components/ui/badge";
@@ -116,7 +124,7 @@ export function OcrTtsPanel() {
           <span className="text-xs">{t("ocr.hint")}</span>
           <input
             type="file"
-            accept="image/png,image/jpeg"
+            accept="image/png,image/jpeg,application/pdf"
             hidden
             onChange={(e) => {
               const f = e.target.files?.[0];
@@ -186,6 +194,41 @@ export function OcrTtsPanel() {
           action={o.sent && <Badge>{t("ocr.sent")}</Badge>}
         />
 
+        {o.pageCount > 1 && (
+          <div className="flex items-center justify-between rounded-xl bg-soft px-3 py-2 text-xs">
+            <span className="font-semibold text-mute">
+              {t("ocr.pageInfo", {
+                current: o.currentPage,
+                total: o.pageCount,
+                defaultValue: `Page ${o.currentPage} of ${o.pageCount}`,
+              })}
+            </span>
+            <div className="flex items-center gap-1">
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={o.currentPage <= 1}
+                onClick={() => o.setCurrentPage(o.currentPage - 1)}
+                title={t("ocr.prevPage", { defaultValue: "Previous Page" })}
+              >
+                <ChevronLeft className="size-4" />
+              </Button>
+              <span className="px-2 font-medium">
+                {o.currentPage} / {o.pageCount}
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={o.currentPage >= o.pageCount}
+                onClick={() => o.setCurrentPage(o.currentPage + 1)}
+                title={t("ocr.nextPage", { defaultValue: "Next Page" })}
+              >
+                <ChevronRight className="size-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+
         <Field label={t("ocr.text")}>
           <Textarea
             value={o.text}
@@ -199,7 +242,12 @@ export function OcrTtsPanel() {
         <div className="bg-soft flex flex-col gap-3 rounded-xl p-4">
           <p className="text-[13px] font-semibold">{t("ocr.audio")}</p>
           {o.audioUrl ? (
-            <audio controls src={o.audioUrl} className="w-full" />
+            <audio
+              key={o.audioUrl}
+              controls
+              src={o.audioUrl}
+              className="w-full"
+            />
           ) : (
             <Button
               size="sm"

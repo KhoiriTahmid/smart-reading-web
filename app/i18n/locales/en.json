@@ -43,8 +43,11 @@
       "copy": "Copy",
       "copied": "Copied",
       "sourceImage": "Source Image",
+      "sourcePdf": "Source PDF",
       "openFull": "Open",
-      "noImage": "No image preview"
+      "openPdf": "Open PDF in New Tab",
+      "noImage": "No image preview",
+      "noPdf": "No PDF preview"
     }
   },
   "ocrTts": "OCR to Speech",
@@ -204,9 +207,9 @@
     "avg": "Average: {{value}} WPM"
   },
   "ocr": {
-    "upload": "Upload Image",
-    "drop": "Drop image here to upload",
-    "hint": "Supported: PNG, JPG (max 10MB)",
+    "upload": "Upload File",
+    "drop": "Drop image or PDF here to upload",
+    "hint": "Supported: PNG, JPG, PDF (max 15MB)",
     "lang": "Text Language",
     "langs": {
       "id": "Indonesian",
@@ -224,13 +227,19 @@
     "running": "Converting...",
     "stages": {
       "pending": "Queued for processing...",
-      "ocr": "Extracting text from image (OCR)...",
+      "ocr": "Extracting text (OCR)...",
       "tts": "Synthesizing speech (TTS)..."
     },
     "done": "Conversion complete",
     "ready": "Ready to convert",
     "waiting": "Waiting for upload",
     "result": "Result",
+    "pageInfo": "Page {{current}} of {{total}}",
+    "prevPage": "Previous Page",
+    "nextPage": "Next Page",
+    "playAll": "Play All Pages",
+    "pauseAll": "Pause All",
+    "pageAudioBadge": "Page {{current}} / {{total}}",
     "text": "Extracted Text",
     "textPlaceholder": "Extracted text will appear here...",
     "audio": "Audio Output",
@@ -239,8 +248,8 @@
     "send": "Send to Device",
     "sent": "Sent",
     "errors": {
-      "badType": "Only PNG or JPG images are allowed",
-      "tooBig": "File is too large (max 10MB)",
+      "badType": "Only PNG, JPG, or PDF files are allowed",
+      "tooBig": "File is too large (max 15MB)",
       "failed": "Conversion failed. Please try again.",
       "invalid_file": "Invalid file format",
       "file_too_large": "File too large",

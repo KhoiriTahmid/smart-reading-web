@@ -69,17 +69,52 @@ describe("pick", () => {
     expect(s.error).toBeNull();
   });
 
-  it("rejects files over 10MB", async () => {
+  it("rejects files over 15MB", async () => {
     const store = await loadStore();
-    store.getState().pick(png(10 * 1024 * 1024 + 1));
+    store.getState().pick(png(15 * 1024 * 1024 + 1));
     expect(store.getState().error).toBe("tooBig");
     expect(store.getState().file).toBeNull();
   });
 
-  it("rejects non PNG/JPG files", async () => {
+  it("accepts PDF files and rejects unsupported formats", async () => {
     const store = await loadStore();
+    store.getState().pick(new File([new Uint8Array(100)], "doc.pdf", { type: "application/pdf" }));
+    expect(store.getState().error).toBeNull();
+    expect(store.getState().file?.type).toBe("application/pdf");
+
     store.getState().pick(png(10, "image/gif"));
     expect(store.getState().error).toBe("badType");
+  });
+
+  it("handles multi-page PDF jobs and supports switching pages", async () => {
+    const store = await loadStore();
+    vi.mocked(createOcrTtsJob).mockResolvedValue(
+      job("COMPLETED", {
+        extractedText: "Page 1 full\n\nPage 2 full",
+        pageCount: 2,
+        pages: [
+          { pageNumber: 1, text: "Page 1 content", audioUrl: "p1.mp3" },
+          { pageNumber: 2, text: "Page 2 content", audioUrl: "p2.mp3" },
+        ],
+      }),
+    );
+
+    store.getState().pick(new File([new Uint8Array(100)], "book.pdf", { type: "application/pdf" }));
+    await store.getState().convert();
+
+    const s = store.getState();
+    expect(s.phase).toBe("done");
+    expect(s.pageCount).toBe(2);
+    expect(s.currentPage).toBe(1);
+    expect(s.text).toBe("Page 1 content");
+    expect(s.audioUrl).toBe("p1.mp3");
+
+    // Switch to page 2
+    store.getState().setCurrentPage(2);
+    const s2 = store.getState();
+    expect(s2.currentPage).toBe(2);
+    expect(s2.text).toBe("Page 2 content");
+    expect(s2.audioUrl).toBe("p2.mp3");
   });
 });
 

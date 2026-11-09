@@ -28,11 +28,23 @@ export const PERMISSION_KEYS = PERMISSION_SUB_KEYS.flatMap((key) =>
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
 
 export type ReadStatus = "done" | "processing" | "stopped" | "failed";
+
+export interface ReadingHistoryPage {
+  pageNumber: number;
+  text: string;
+  lines?: number;
+  avgConfidence?: number;
+  audioKey?: string | null;
+  audioUrl?: string | null;
+}
+
 export interface ReadingHistory {
   id: string;
   title: string;
   reader: string;
   pages?: string;
+  pageCount?: number;
+  pagesData?: ReadingHistoryPage[] | null;
   durationMin?: number;
   extractedText?: string | null;
   audioUrl?: string | null;
@@ -88,6 +100,8 @@ export interface ReadingHistoryResponse {
   audioUrl: string | null;
   imageUrl: string | null;
   sourceMimeType?: string | null;
+  pageCount?: number;
+  pages?: ReadingHistoryPage[] | null;
   voice: TtsVoice;
   status: ReadingJobStatus;
   remark: string | null;
@@ -108,5 +122,7 @@ export interface OcrTtsResult {
   text: string;
   audioUrl: string;
   historyId?: string;
+  pageCount?: number;
+  pages?: ReadingHistoryPage[] | null;
   remark?: string | null;
 }

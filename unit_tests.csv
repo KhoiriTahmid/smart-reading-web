@@ -61,3 +61,6 @@ FE-UNIT-059,sidebarx,Sidebar,shows every page for FULL_ACCESS,app/components/lay
 FE-UNIT-060,sidebarx,Sidebar,hides pages the role does not grant,app/components/layout/sidebar.test.tsx,Mock data / synthetic events,State matches assertion or DOM behaves as expected,Component UI,PASSED
 FE-UNIT-061,sidebarx,Sidebar,shows no links when the role has no permissions,app/components/layout/sidebar.test.tsx,Mock data / synthetic events,State matches assertion or DOM behaves as expected,Component UI,PASSED
 FE-UNIT-062,sidebarx,Sidebar,shows the user's initials and email,app/components/layout/sidebar.test.tsx,Mock data / synthetic events,State matches assertion or DOM behaves as expected,Component UI,PASSED
+FE-UNIT-063,ocr-tts.store,pick,rejects files over 15MB,app/stores/ocr-tts.store.test.ts,Mock data / synthetic events,State matches assertion or DOM behaves as expected,State Management,PASSED
+FE-UNIT-064,ocr-tts.store,pick,accepts PDF files and rejects unsupported formats,app/stores/ocr-tts.store.test.ts,Mock data / synthetic events,State matches assertion or DOM behaves as expected,State Management,PASSED
+FE-UNIT-065,ocr-tts.store,convert + polling,handles multi-page PDF jobs and supports switching pages,app/stores/ocr-tts.store.test.ts,Mock data / synthetic events,State matches assertion or DOM behaves as expected,State Management,PASSED
