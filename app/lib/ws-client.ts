@@ -7,6 +7,7 @@ export class ReconnectingWebSocketClient {
   private maxReconnectDelay = 10000;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private shouldReconnect = true;
+  private pendingQueue: PiCommand[] = [];
 
   public onMessage?: (msg: PiMessage) => void;
   public onStatus?: (status: ConnectionStatus) => void;
@@ -25,6 +26,12 @@ export class ReconnectingWebSocketClient {
       this.ws.onopen = () => {
         this.reconnectDelay = 1000;
         this.onStatus?.("open");
+        while (this.pendingQueue.length > 0 && this.ws?.readyState === WebSocket.OPEN) {
+          const next = this.pendingQueue.shift();
+          if (next) {
+            this.ws.send(JSON.stringify(next));
+          }
+        }
       };
 
       this.ws.onmessage = (event: MessageEvent) => {
@@ -69,6 +76,8 @@ export class ReconnectingWebSocketClient {
   public send(cmd: PiCommand): void {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(cmd));
+    } else {
+      this.pendingQueue.push(cmd);
     }
   }
 

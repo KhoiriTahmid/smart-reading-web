@@ -19,6 +19,7 @@ import { Button } from "~/components/ui/button";
 import { useDevice } from "~/hooks/use-device-context";
 import { useLanguage } from "~/hooks/use-language";
 import { getHistoryDetail } from "~/services/history.service";
+import { useDeviceStore } from "~/stores/device.store";
 import type { ReadingHistory, ReadStatus } from "~/types/domain";
 
 const tone: Record<ReadStatus, BadgeTone> = {
@@ -42,6 +43,8 @@ export function HistoryDetailModal({
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const { send } = useDevice();
+  const speed = useDeviceStore((s) => s.state?.speed ?? 1);
+  const volume = useDeviceStore((s) => s.state?.volume ?? 75);
 
   const [detail, setDetail] = useState<ReadingHistory | null>(item);
   const [loading, setLoading] = useState(false);
@@ -73,6 +76,9 @@ export function HistoryDetailModal({
   useEffect(() => {
     if (isPlayingAll && audioRef.current && currentAudio) {
       audioRef.current.load();
+      audioRef.current.defaultPlaybackRate = speed;
+      audioRef.current.playbackRate = speed;
+      audioRef.current.volume = Math.max(0, Math.min(1, volume / 100));
       const playPromise = audioRef.current.play();
       if (playPromise !== undefined) {
         playPromise.catch(() => {
@@ -80,7 +86,15 @@ export function HistoryDetailModal({
         });
       }
     }
-  }, [currentAudio, isPlayingAll]);
+  }, [currentAudio, isPlayingAll, speed, volume]);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.defaultPlaybackRate = speed;
+      audioRef.current.playbackRate = speed;
+      audioRef.current.volume = Math.max(0, Math.min(1, volume / 100));
+    }
+  }, [speed, volume, currentAudio, selectedPage]);
 
   const handleTogglePlayAll = () => {
     if (isPlayingAll) {
@@ -343,6 +357,16 @@ export function HistoryDetailModal({
                 controls
                 src={currentAudio}
                 className="w-full"
+                onLoadedMetadata={(e) => {
+                  e.currentTarget.defaultPlaybackRate = speed;
+                  e.currentTarget.playbackRate = speed;
+                  e.currentTarget.volume = Math.max(0, Math.min(1, volume / 100));
+                }}
+                onPlay={(e) => {
+                  e.currentTarget.defaultPlaybackRate = speed;
+                  e.currentTarget.playbackRate = speed;
+                  e.currentTarget.volume = Math.max(0, Math.min(1, volume / 100));
+                }}
                 onEnded={handleAudioEnded}
               />
             ) : (

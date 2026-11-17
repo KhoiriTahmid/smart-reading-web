@@ -8,6 +8,7 @@ import {
   type SessionMode,
   type StartSessionResult,
 } from "~/services/devices.service";
+import { useDeviceStore } from "~/stores/device.store";
 import type { ReadingHistory, ReadingVisibility } from "~/types/domain";
 
 interface SessionConfigModalProps {
@@ -41,16 +42,26 @@ export function SessionConfigModal({
   onSessionStarted,
 }: SessionConfigModalProps) {
   const { t } = useTranslation();
+  const storeSpeed = useDeviceStore((s) => s.state?.speed ?? 1.0);
+  const storeVolume = useDeviceStore((s) => s.state?.volume ?? 80);
+
   const [serialNumber, setSerialNumber] = useState(initialSerial);
   const [language, setLanguage] = useState<"id" | "en">("id");
-  const [speed, setSpeed] = useState<number>(1.0);
-  const [volume, setVolume] = useState<number>(80);
+  const [speed, setSpeed] = useState<number>(storeSpeed);
+  const [volume, setVolume] = useState<number>(storeVolume);
   const [sessionMode, setSessionMode] = useState<SessionMode>("NEW");
   const [visibility, setVisibility] = useState<ReadingVisibility>("PRIVATE");
   const [sessionTitle, setSessionTitle] = useState("");
   const [readingHistoryId, setReadingHistoryId] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setSpeed(storeSpeed);
+      setVolume(storeVolume);
+    }
+  }, [open, storeSpeed, storeVolume]);
 
   useEffect(() => {
     if (initialSerial) {

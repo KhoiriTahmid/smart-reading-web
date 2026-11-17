@@ -13,10 +13,11 @@ import { Button } from "~/components/ui/button";
 import { Card, CardHeader } from "~/components/ui/card";
 import { Slider } from "~/components/ui/slider";
 import type { DeviceOutletContext } from "~/hooks/use-device-context";
+import { useDeviceStore } from "~/stores/device.store";
 import type { ConnStatus, DeviceMode } from "../types";
 import { ConfirmButton } from "~/components/ui/confirm-button";
 
-const presets = [1, 1.25, 1.5];
+const presets = [0.75, 1, 1.25, 1.5];
 
 interface DeviceControlsProps {
   send: DeviceOutletContext["send"];
@@ -56,6 +57,7 @@ export function DeviceControls({
   speed,
 }: DeviceControlsProps) {
   const { t } = useTranslation();
+  const patchState = useDeviceStore((s) => s.patchState);
   const [vol, setVol] = useState(volume);
   const [spd, setSpd] = useState(speed);
   const lastVol = useRef(volume || 75);
@@ -67,20 +69,24 @@ export function DeviceControls({
   const offline = status !== "open";
   const busy = mode === "off" || mode === "restarting";
   const locked = offline || busy;
+  const restarting = mode === "restarting";
   const paused = mode === "paused";
   const muted = vol === 0;
 
   const commitVolume = (v: number) => {
     if (v > 0) lastVol.current = v;
+    patchState({ volume: v });
     send({ type: "volume", value: v });
   };
   const toggleMute = () => {
     const next = muted ? lastVol.current : 0;
     setVol(next);
+    patchState({ volume: next });
     send({ type: "volume", value: next });
   };
   const setSpeed = (v: number) => {
     setSpd(v);
+    patchState({ speed: v });
     send({ type: "tts_speed", value: v });
   };
 
@@ -97,13 +103,16 @@ export function DeviceControls({
             value={vol}
             min={0}
             max={100}
-            disabled={locked}
-            onValueChange={setVol}
+            disabled={restarting}
+            onValueChange={(v) => {
+              setVol(v);
+              patchState({ volume: v });
+            }}
             onValueCommit={commitVolume}
           />
           <Button
             size="sm"
-            disabled={locked}
+            disabled={restarting}
             onClick={toggleMute}
             className="self-start"
           >
@@ -120,23 +129,30 @@ export function DeviceControls({
 
         <Tile
           title={t("dashboardControls.speed")}
-          value={`${spd.toFixed(2).replace(/0$/, "")}x`}
+          value={`${spd.toFixed(2).replace(/0$/, "").replace(/\.$/, "")}x`}
         >
           <Slider
             value={spd}
             min={0.5}
-            max={2}
-            step={0.1}
-            disabled={locked}
-            onValueChange={setSpd}
-            onValueCommit={(v) => send({ type: "tts_speed", value: v })}
+            max={1.5}
+            step={0.05}
+            disabled={restarting}
+            onValueChange={(v) => {
+              setSpd(v);
+              patchState({ speed: v });
+            }}
+            onValueCommit={(v) => {
+              patchState({ speed: v });
+              send({ type: "tts_speed", value: v });
+            }}
           />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {presets.map((p) => (
               <Button
                 key={p}
                 size="sm"
-                disabled={locked}
+                variant={Math.abs(spd - p) < 0.03 ? "accent" : "ghost"}
+                disabled={restarting}
                 onClick={() => setSpeed(p)}
               >
                 {p}x

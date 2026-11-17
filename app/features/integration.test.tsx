@@ -34,6 +34,7 @@ import { HistoryTable } from "~/features/history/components/history-table";
 import { DeviceControls } from "~/features/dashboard/components/device-controls";
 import { Sidebar } from "~/components/layout/sidebar";
 import { useOcrTtsStore } from "~/stores/ocr-tts.store";
+import { useDeviceStore } from "~/stores/device.store";
 import type { AuthUser } from "~/types/auth";
 import type { ReadingHistory } from "~/types/domain";
 
@@ -328,5 +329,59 @@ describe("Frontend Integration - Reading Workflows", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /send to device/i })).toBeInTheDocument();
     });
+  });
+
+  it("Integration 7: Web HTML5 <audio> player playbackRate dynamically follows speed set in DeviceControls / Session Store", async () => {
+    useDeviceStore.getState().patchState({ speed: 1, volume: 80 });
+    const sendMock = vi.fn();
+
+    const deviceHistoryItem: ReadingHistory = {
+      id: "hist-speed-test",
+      title: "Speed Sync Book",
+      reader: "SR-RPI4-001",
+      deviceSerial: "SR-RPI4-001",
+      createdByDeviceId: "dev-uuid-1",
+      extractedText: "Uji kecepatan pemutar suara web.",
+      audioUrl: "https://s3.mock/speed-test.mp3",
+      voice: "female",
+      lang: "id",
+      readAt: "2026-11-12T10:10:00Z",
+      status: "done",
+    };
+    vi.mocked(getHistoryDetail).mockResolvedValue(deviceHistoryItem);
+
+    render(
+      <MemoryRouter>
+        <DeviceControls
+          send={sendMock}
+          status="open"
+          mode="standby"
+          page={1}
+          volume={80}
+          speed={1}
+        />
+        <HistoryTable items={[deviceHistoryItem]} />
+      </MemoryRouter>,
+    );
+
+    // Open the detail modal containing the <audio> player
+    await userEvent.click(screen.getByRole("button", { name: /detail/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /send to device/i })).toBeInTheDocument();
+    });
+
+    // Click the 1.5x preset button in DeviceControls
+    const preset15Btn = screen.getByRole("button", { name: "1.5x" });
+    await userEvent.click(preset15Btn);
+
+    expect(useDeviceStore.getState().state?.speed).toBe(1.5);
+    expect(sendMock).toHaveBeenCalledWith({ type: "tts_speed", value: 1.5 });
+
+    // Verify the HTML5 <audio> element's playbackRate and defaultPlaybackRate updated to 1.5
+    const audioElements = document.querySelectorAll("audio");
+    const modalAudio = Array.from(audioElements).at(-1) as HTMLAudioElement;
+    expect(modalAudio).toBeTruthy();
+    expect(modalAudio.playbackRate).toBe(1.5);
+    expect(modalAudio.defaultPlaybackRate).toBe(1.5);
   });
 });

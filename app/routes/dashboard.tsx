@@ -46,6 +46,7 @@ export default function DashboardRoute() {
   const { send, user } = useDevice();
   const d = useDashboardData();
   const setStorePairedSerial = useDeviceStore((s) => s.setPairedSerial);
+  const patchDeviceState = useDeviceStore((s) => s.patchState);
   const resetDeviceStore = useDeviceStore((s) => s.reset);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -162,9 +163,21 @@ export default function DashboardRoute() {
   useEffect(() => {
     if (isPlayingAll && audioRef.current && currentAudio) {
       audioRef.current.load();
+      audioRef.current.defaultPlaybackRate = d.speed;
+      audioRef.current.playbackRate = d.speed;
+      audioRef.current.volume = Math.max(0, Math.min(1, d.volume / 100));
       audioRef.current.play().catch(() => {});
     }
-  }, [currentAudio, isPlayingAll]);
+  }, [currentAudio, isPlayingAll, d.speed, d.volume]);
+
+  // Keep the web HTML5 <audio> player speed and volume synchronized with Session Modal & Speed Slider
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.defaultPlaybackRate = d.speed;
+      audioRef.current.playbackRate = d.speed;
+      audioRef.current.volume = Math.max(0, Math.min(1, d.volume / 100));
+    }
+  }, [d.speed, d.volume, currentAudio, selectedPage]);
 
   const handleSessionStarted = (
     result: StartSessionResult,
@@ -172,6 +185,7 @@ export default function DashboardRoute() {
   ) => {
     setPairedSerial(result.device.serialNumber);
     setStorePairedSerial(result.device.serialNumber);
+    patchDeviceState({ volume: config.volume, speed: config.speed });
     setActiveHistoryId(result.activeReadingHistoryId);
     setSessionMode(result.sessionMode);
     if (result.activeReadingHistoryId) {
@@ -181,7 +195,7 @@ export default function DashboardRoute() {
     send({ type: "volume", value: config.volume });
     send({
       type: "tts_speed",
-      value: Math.round(config.speed * 150),
+      value: config.speed,
     });
     send({ type: "language", value: config.language });
 
@@ -367,10 +381,15 @@ export default function DashboardRoute() {
               {/* Audio Player Bar */}
               <div className="bg-soft flex flex-col gap-2.5 rounded-xl p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold">
-                    {t("ocr.audio", { defaultValue: "Audio Halaman" })}{" "}
-                    {selectedPage} / {totalPages}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold">
+                      {t("ocr.audio", { defaultValue: "Audio Halaman" })}{" "}
+                      {selectedPage} / {totalPages}
+                    </span>
+                    <Badge tone="info">
+                      {d.speed.toFixed(2).replace(/0$/, "").replace(/\.$/, "")}x
+                    </Badge>
+                  </div>
                   <div className="flex items-center gap-1.5">
                     {totalPages > 1 && (
                       <Button
@@ -423,6 +442,22 @@ export default function DashboardRoute() {
                     controls
                     src={currentAudio}
                     className="h-9 w-full"
+                    onLoadedMetadata={(e) => {
+                      e.currentTarget.defaultPlaybackRate = d.speed;
+                      e.currentTarget.playbackRate = d.speed;
+                      e.currentTarget.volume = Math.max(
+                        0,
+                        Math.min(1, d.volume / 100),
+                      );
+                    }}
+                    onPlay={(e) => {
+                      e.currentTarget.defaultPlaybackRate = d.speed;
+                      e.currentTarget.playbackRate = d.speed;
+                      e.currentTarget.volume = Math.max(
+                        0,
+                        Math.min(1, d.volume / 100),
+                      );
+                    }}
                     onEnded={() => {
                       if (isPlayingAll) {
                         if (selectedPage < totalPages) {

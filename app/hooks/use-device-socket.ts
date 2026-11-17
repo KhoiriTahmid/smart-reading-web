@@ -6,7 +6,8 @@ import { useDeviceStore } from "~/stores/device.store";
 import type { PiCommand, PiMessage } from "~/types/device";
 
 export function useDeviceSocket(serialNumber?: string | null) {
-  const { setStatus, setState, pushTelemetry, status } = useDeviceStore();
+  const { setStatus, setState, patchState, pushTelemetry, status } =
+    useDeviceStore();
   const clientRef = useRef<
     ReconnectingWebSocketClient | MockDeviceSocket | null
   >(null);
@@ -18,7 +19,6 @@ export function useDeviceSocket(serialNumber?: string | null) {
     // If this user account has not paired any device, keep status "closed" and do not subscribe
     if (!isMock && !trimmedSerial) {
       setStatus("closed");
-      setState(null);
       return;
     }
 
@@ -56,7 +56,7 @@ export function useDeviceSocket(serialNumber?: string | null) {
       } else if (msg.type === "status") {
         setStatus(msg.connected ? "open" : "closed");
         if (!msg.connected) {
-          setState(null);
+          patchState({ mode: "off" });
         }
       }
     };
@@ -68,7 +68,7 @@ export function useDeviceSocket(serialNumber?: string | null) {
       client.close();
       clientRef.current = null;
     };
-  }, [serialNumber, setStatus, setState, pushTelemetry]);
+  }, [serialNumber, setStatus, setState, patchState, pushTelemetry]);
 
   const send = (cmd: PiCommand) => {
     clientRef.current?.send(cmd);
