@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   ArrowRight,
   Pause,
   Play,
@@ -150,25 +149,15 @@ export function DeviceControls({
           title={t("dashboardControls.pageFlipper")}
           value={page > 0 ? t("dashboardCards.page", { page }) : undefined}
         >
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              size="sm"
-              disabled={locked || page <= 1}
-              onClick={() => send({ type: "flip", step: -1 })}
-            >
-              <ArrowLeft className="size-4" />
-              {t("dashboardControls.prev")}
-            </Button>
-            <Button
-              size="sm"
-              variant="accent"
-              disabled={locked}
-              onClick={() => send({ type: "flip", step: 1 })}
-            >
-              {t("dashboardControls.next")}
-              <ArrowRight className="size-4" />
-            </Button>
-          </div>
+          <Button
+            size="sm"
+            variant="accent"
+            disabled={locked}
+            onClick={() => send({ type: "flip", step: 1 })}
+          >
+            {t("dashboardControls.next")}
+            <ArrowRight className="size-4" />
+          </Button>
           <Button
             variant="primary"
             size="sm"

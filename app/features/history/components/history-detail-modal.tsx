@@ -61,6 +61,9 @@ export function HistoryDetailModal({
   const currentText = activePage?.text ?? detail?.extractedText ?? "";
   const currentAudio = activePage?.audioUrl ?? detail?.audioUrl ?? "";
 
+  const isFromDevice = Boolean(
+    detail?.createdByDeviceId || detail?.deviceSerial,
+  );
   const isPdf = Boolean(
     detail?.sourceMimeType === "application/pdf" ||
       detail?.title?.toLowerCase().endsWith(".pdf") ||
@@ -502,7 +505,7 @@ export function HistoryDetailModal({
         {/* Footer Actions */}
         <div className="border-line flex flex-wrap items-center justify-between gap-2 border-t px-6 py-3.5">
           <div className="flex flex-wrap gap-2">
-            {currentText && (
+            {isFromDevice && currentText && (
               <Button
                 size="sm"
                 variant="primary"

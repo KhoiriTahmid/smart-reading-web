@@ -3,7 +3,7 @@ export type PiCommand =
   | { type: "tts_speed"; value: number }
   | { type: "speed"; value: number }
   | { type: "language"; value: "id" | "en" }
-  | { type: "flip"; step: 1 | -1 }
+  | { type: "flip"; step: 1 }
   | { type: "speech"; action: "pause" | "resume" }
   | { type: "power"; mode: "on" | "off" | "restart" }
   | { type: "play_text"; text: string };

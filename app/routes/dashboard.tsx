@@ -392,18 +392,21 @@ export default function DashboardRoute() {
                         )}
                       </Button>
                     )}
-                    {currentText && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() =>
-                          send({ type: "play_text", text: currentText })
-                        }
-                      >
-                        <Send className="size-3.5" />
-                        <span>Putar di Alat</span>
-                      </Button>
-                    )}
+                    {Boolean(
+                      nowReading.createdByDeviceId || nowReading.deviceSerial,
+                    ) &&
+                      currentText && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() =>
+                            send({ type: "play_text", text: currentText })
+                          }
+                        >
+                          <Send className="size-3.5" />
+                          <span>Putar di Alat</span>
+                        </Button>
+                      )}
                   </div>
                 </div>
 

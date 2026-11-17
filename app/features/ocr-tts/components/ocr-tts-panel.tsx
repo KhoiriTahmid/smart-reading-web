@@ -4,19 +4,16 @@ import {
   Globe,
   Lock,
   RotateCcw,
-  Send,
   Square,
   Upload,
   Volume2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardHeader } from "~/components/ui/card";
 import { Field, Select, Textarea } from "~/components/ui/field";
 import { Progress } from "~/components/ui/progress";
-import { useDevice } from "~/hooks/use-device-context";
 import { cn } from "~/lib/cn";
 import type { OcrLang, ReadingVisibility, TtsVoice } from "~/types/domain";
 import { useOcrTts } from "../hooks/use-ocr-tts";
@@ -28,7 +25,6 @@ const formatSize = (bytes: number) =>
 
 export function OcrTtsPanel() {
   const { t } = useTranslation();
-  const { send } = useDevice();
   const o = useOcrTts();
 
   const [drag, setDrag] = useState(false);
@@ -238,10 +234,7 @@ export function OcrTtsPanel() {
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <CardHeader
-          title={t("ocr.result")}
-          action={o.sent && <Badge>{t("ocr.sent")}</Badge>}
-        />
+        <CardHeader title={t("ocr.result")} />
 
         {o.pageCount > 1 && (
           <div className="flex items-center justify-between rounded-xl bg-soft px-3 py-2 text-xs">
@@ -312,19 +305,6 @@ export function OcrTtsPanel() {
               {speaking ? t("ocr.stop") : t("ocr.preview")}
             </Button>
           )}
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={!o.text}
-            onClick={() => {
-              send({ type: "play_text", text: o.text });
-              o.setSent(true);
-            }}
-            className="self-start"
-          >
-            <Send className="size-4" />
-            {t("ocr.send")}
-          </Button>
         </div>
       </Card>
     </div>

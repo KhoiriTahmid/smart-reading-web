@@ -31,6 +31,7 @@ import { createOcrTtsJob, getOcrTtsJob } from "~/services/ocr-tts.service";
 import { getHistory, getHistoryDetail } from "~/services/history.service";
 import { OcrTtsPanel } from "~/features/ocr-tts/components/ocr-tts-panel";
 import { HistoryTable } from "~/features/history/components/history-table";
+import { DeviceControls } from "~/features/dashboard/components/device-controls";
 import { Sidebar } from "~/components/layout/sidebar";
 import { useOcrTtsStore } from "~/stores/ocr-tts.store";
 import type { AuthUser } from "~/types/auth";
@@ -215,6 +216,117 @@ describe("Frontend Integration - Reading Workflows", () => {
     await waitFor(() => {
       expect(screen.getByText("Bab 2: Panduan Penggunaan")).toBeInTheDocument();
       expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
+    });
+  });
+
+  it("Integration 5: DeviceControls only provides Next page flip button (no Previous flip button)", async () => {
+    const sendMock = vi.fn();
+    render(
+      <MemoryRouter>
+        <DeviceControls
+          send={sendMock}
+          status="open"
+          mode="standby"
+          page={2}
+          volume={80}
+          speed={1}
+        />
+      </MemoryRouter>,
+    );
+
+    // Next button exists and sends { type: "flip", step: 1 }
+    const nextBtn = screen.getByRole("button", { name: /^next$/i });
+    expect(nextBtn).toBeInTheDocument();
+    await userEvent.click(nextBtn);
+    expect(sendMock).toHaveBeenCalledWith({ type: "flip", step: 1 });
+
+    // Previous button is NOT rendered because hardware only flips forward
+    expect(screen.queryByRole("button", { name: /previous/i })).not.toBeInTheDocument();
+  });
+
+  it("Integration 6: Website-generated OCR/TTS does not show Send to Device, while Device-generated history does", async () => {
+    // 1. OcrTtsPanel (web upload) must not render "Send to Device"
+    vi.mocked(createOcrTtsJob).mockResolvedValue({
+      historyId: "hist-web-only",
+      name: "web-doc.png",
+      status: "COMPLETED",
+      extractedText: "Teks dari unggahan web.",
+      audioUrl: "https://s3.mock/web.mp3",
+      imageUrl: "https://s3.mock/web.png",
+      voice: "female",
+      remark: null,
+      errorMessage: null,
+      createdAt: new Date().toISOString(),
+    });
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <OcrTtsPanel />
+      </MemoryRouter>,
+    );
+
+    const fakeFile = new File([new Uint8Array(50)], "web-doc.png", { type: "image/png" });
+    useOcrTtsStore.getState().pick(fakeFile);
+    await userEvent.click(screen.getByRole("button", { name: /convert to speech/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Teks dari unggahan web.")).toBeInTheDocument();
+    });
+    expect(screen.queryByRole("button", { name: /send to device/i })).not.toBeInTheDocument();
+    unmount();
+
+    // 2. HistoryDetailModal for a website-generated item -> no "Send to Device" button
+    const webHistoryItem: ReadingHistory = {
+      id: "hist-web-item",
+      title: "Web Upload Doc",
+      reader: "Khoiri",
+      extractedText: "Teks hasil upload web.",
+      audioUrl: "https://s3.mock/web.mp3",
+      voice: "female",
+      lang: "id",
+      readAt: "2026-11-12T10:00:00Z",
+      status: "done",
+    };
+    vi.mocked(getHistoryDetail).mockResolvedValue(webHistoryItem);
+
+    const { unmount: unmountHistoryWeb } = render(
+      <MemoryRouter>
+        <HistoryTable items={[webHistoryItem]} />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /detail/i }));
+    await waitFor(() => {
+      expect(screen.getAllByText("Teks hasil upload web.")).toHaveLength(2);
+    });
+    expect(screen.queryByRole("button", { name: /send to device/i })).not.toBeInTheDocument();
+    unmountHistoryWeb();
+
+    // 3. HistoryDetailModal for a device-generated item -> renders "Send to Device" button
+    const deviceHistoryItem: ReadingHistory = {
+      id: "hist-dev-item",
+      title: "Scan SR-RPI4-001",
+      reader: "SR-RPI4-001",
+      deviceSerial: "SR-RPI4-001",
+      createdByDeviceId: "dev-uuid-1",
+      extractedText: "Teks hasil pindaian alat fisik.",
+      audioUrl: "https://s3.mock/dev.mp3",
+      voice: "female",
+      lang: "id",
+      readAt: "2026-11-12T10:05:00Z",
+      status: "done",
+    };
+    vi.mocked(getHistoryDetail).mockResolvedValue(deviceHistoryItem);
+
+    render(
+      <MemoryRouter>
+        <HistoryTable items={[deviceHistoryItem]} />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /detail/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /send to device/i })).toBeInTheDocument();
     });
   });
 });
