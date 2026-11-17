@@ -39,12 +39,15 @@ import {
   regenerateDeviceApiKey,
   type DeviceRecord,
 } from "~/services/devices.service";
+import { useDeviceStore } from "~/stores/device.store";
 
 export default function DevicesRoute() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { send } = useDevice();
   const d = useDashboardData();
+  const pairedSerial = useDeviceStore((s) => s.pairedSerial);
+  const setPairedSerial = useDeviceStore((s) => s.setPairedSerial);
 
   const [devices, setDevices] = useState<DeviceRecord[]>([]);
   const [newSerial, setNewSerial] = useState("");
@@ -72,6 +75,16 @@ export default function DevicesRoute() {
       );
     }
   }, []);
+
+  useEffect(() => {
+    if (!pairedSerial && devices.length > 0) {
+      const preferred =
+        devices.find((dev) => dev.status === "CONNECTED") ?? devices[0];
+      if (preferred) {
+        setPairedSerial(preferred.serialNumber);
+      }
+    }
+  }, [devices, pairedSerial, setPairedSerial]);
 
   useEffect(() => {
     void loadDevices();
@@ -415,6 +428,23 @@ export default function DevicesRoute() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="inline-flex items-center justify-end gap-1.5">
+                      <Button
+                        size="sm"
+                        variant={
+                          pairedSerial === dev.serialNumber
+                            ? "primary"
+                            : "ghost"
+                        }
+                        onClick={() => setPairedSerial(dev.serialNumber)}
+                        title="Pantau telemetri dan kontrol perangkat keras stasiun ini"
+                      >
+                        <Radio className="size-3.5" />
+                        <span>
+                          {pairedSerial === dev.serialNumber
+                            ? "Dipantau"
+                            : "Pantau Alat"}
+                        </span>
+                      </Button>
                       <Button
                         size="sm"
                         variant="accent"

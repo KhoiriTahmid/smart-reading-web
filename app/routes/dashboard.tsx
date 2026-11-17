@@ -119,6 +119,13 @@ export default function DashboardRoute() {
     return () => clearInterval(id);
   }, [loadData]);
 
+  // Immediately refresh reading histories when the physical device updates its page or mode
+  useEffect(() => {
+    if (d.status === "open") {
+      void loadData();
+    }
+  }, [d.status, d.mode, d.page, loadData]);
+
   // Recent books on dashboard: strictly limited to top 4 items
   const recentBooks = useMemo(() => histories.slice(0, 4), [histories]);
 
