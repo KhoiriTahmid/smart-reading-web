@@ -4,6 +4,7 @@ import { delay, USE_MOCK } from "~/lib/env";
 import type {
   OcrLang,
   ReadingHistoryResponse,
+  ReadingVisibility,
   TtsVoice,
 } from "~/types/domain";
 import { PATHS } from "./paths";
@@ -18,12 +19,14 @@ export async function createOcrTtsJob(
   voice: TtsVoice,
   name?: string,
   lang: OcrLang = "id",
+  visibility: ReadingVisibility = "PRIVATE",
 ): Promise<ReadingHistoryResponse> {
   if (USE_MOCK) {
     await delay(1200);
     return {
       historyId: `mock-${Date.now()}`,
       name: name ?? file.name,
+      visibility,
       extractedText: lang === "en" ? SAMPLE.en : SAMPLE.id,
       audioUrl: "",
       imageUrl: null,
@@ -39,6 +42,7 @@ export async function createOcrTtsJob(
   form.append("file", file);
   form.append("voice", voice);
   form.append("lang", lang);
+  form.append("visibility", visibility);
   if (name) form.append("name", name);
 
   return apiFetchForm<ReadingHistoryResponse>(PATHS.ocrTts, {

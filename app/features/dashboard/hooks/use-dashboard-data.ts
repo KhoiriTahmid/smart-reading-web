@@ -26,14 +26,16 @@ export function useDashboardData() {
       )
     : 0;
 
+  const isOnline = status === "open";
+
   return {
     status,
-    mode: (state?.mode ?? "standby") as DeviceMode,
-    page: state?.page ?? 0,
+    mode: (isOnline ? (state?.mode ?? "standby") : "off") as DeviceMode,
+    page: isOnline ? (state?.page ?? 0) : 0,
     volume: state?.volume ?? 75,
     speed: state?.speed ?? 1,
-    latest,
-    chart,
-    avgWpm,
+    latest: isOnline ? latest : null,
+    chart: isOnline ? chart : [],
+    avgWpm: isOnline ? avgWpm : 0,
   };
 }

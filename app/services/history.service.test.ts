@@ -8,7 +8,9 @@ import {
   deleteHistory,
   getHistory,
   getHistoryDetail,
+  mergeHistories,
   retryHistory,
+  updateHistory,
 } from "./history.service";
 
 const mockedFetch = vi.mocked(apiFetch);
@@ -100,5 +102,38 @@ describe("detail and actions", () => {
     await deleteHistory("h-1");
     expect(mockedFetch.mock.calls[0][0]).toContain("/reading-histories/h-1");
     expect(mockedFetch.mock.calls[0][1]).toMatchObject({ method: "DELETE" });
+  });
+
+  it("mergeHistories POSTs to /reading-histories/merge and returns merged item", async () => {
+    mockedFetch.mockResolvedValueOnce(
+      row({
+        historyId: "h-merged",
+        name: "Gabungan Buku",
+        collectionName: "Fisika",
+        pageCount: 4,
+      }),
+    );
+    const merged = await mergeHistories({
+      historyIds: ["h-1", "h-2"],
+      targetName: "Gabungan Buku",
+      collectionName: "Fisika",
+      deleteOriginals: true,
+    });
+    expect(mockedFetch).toHaveBeenCalledWith(
+      "/reading-histories/merge",
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(merged.title).toBe("Gabungan Buku");
+    expect(merged.collectionName).toBe("Fisika");
+    expect(merged.pageCount).toBe(4);
+  });
+
+  it("updateHistory PATCHes collectionName and name", async () => {
+    mockedFetch.mockResolvedValueOnce({});
+    await updateHistory("h-1", { collectionName: "Koleksi Baru" });
+    expect(mockedFetch).toHaveBeenCalledWith(
+      "/reading-histories/h-1",
+      expect.objectContaining({ method: "PATCH" }),
+    );
   });
 });

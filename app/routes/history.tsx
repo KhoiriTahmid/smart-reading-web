@@ -1,10 +1,14 @@
+import { useEffect } from "react";
 import { useRevalidator } from "react-router";
 import { HistoryTable } from "~/features/history/components/history-table";
 import { CustomApiError } from "~/lib/api-client";
 import {
   deleteHistory,
   getHistory,
+  mergeHistories,
   retryHistory,
+  updateHistory,
+  type MergeHistoryInput,
 } from "~/services/history.service";
 import type { Route } from "./+types/history";
 
@@ -29,6 +33,13 @@ export async function clientLoader() {
 export default function HistoryRoute({ loaderData }: Route.ComponentProps) {
   const { revalidate } = useRevalidator();
 
+  useEffect(() => {
+    const id = setInterval(() => {
+      void revalidate();
+    }, 6_000);
+    return () => clearInterval(id);
+  }, [revalidate]);
+
   const handleRetry = async (id: string) => {
     try {
       await retryHistory(id);
@@ -49,11 +60,30 @@ export default function HistoryRoute({ loaderData }: Route.ComponentProps) {
     }
   };
 
+  const handleMerge = async (input: MergeHistoryInput) => {
+    await mergeHistories(input);
+    await revalidate();
+  };
+
+  const handleUpdateCollection = async (
+    id: string,
+    collectionName: string | null,
+    visibility?: "PUBLIC" | "PRIVATE",
+  ) => {
+    await updateHistory(id, {
+      collectionName: collectionName ?? "",
+      ...(visibility ? { visibility } : {}),
+    });
+    await revalidate();
+  };
+
   return (
     <HistoryTable
       items={loaderData.items}
       onRetry={(id) => void handleRetry(id)}
       onDelete={(id) => void handleDelete(id)}
+      onMerge={handleMerge}
+      onUpdateCollection={handleUpdateCollection}
     />
   );
 }

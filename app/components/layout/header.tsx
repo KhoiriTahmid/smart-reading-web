@@ -16,6 +16,7 @@ const pageKeys: Record<string, string> = {
   "/dashboard": "dashboard",
   "/history": "history",
   "/ocr-tts": "ocrTts",
+  "/devices": "devices",
   "/users": "users",
   "/roles": "roles",
 };

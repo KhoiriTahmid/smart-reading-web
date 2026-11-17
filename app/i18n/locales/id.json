@@ -2,7 +2,8 @@
   "nav": {
     "dashboard": "Dasbor",
     "history": "Riwayat Membaca",
-    "ocrTts": "OCR ke Suara",
+    "ocrTts": "Unggah File",
+    "devices": "Perangkat",
     "users": "Pengguna",
     "roles": "Peran"
   },
@@ -50,7 +51,7 @@
       "noPdf": "Tidak ada pratinjau PDF"
     }
   },
-  "ocrTts": "OCR ke Suara",
+  "ocrTts": "Upload File",
   "users": {
     "add": "Tambah Pengguna Baru",
     "name": "Nama",
@@ -115,8 +116,12 @@
       "subtitle": "Lacak sesi membaca Anda"
     },
     "ocrTts": {
-      "title": "OCR ke Suara",
+      "title": "Unggah File",
       "subtitle": "Ubah gambar menjadi audio"
+    },
+    "devices": {
+      "title": "Manajemen Perangkat",
+      "subtitle": "Kelola stasiun pembaca Raspberry Pi, API Key, dan telemetri perangkat"
     },
     "users": {
       "title": "Manajemen Pengguna",

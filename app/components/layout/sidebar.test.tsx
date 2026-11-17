@@ -31,6 +31,7 @@ describe("Sidebar", () => {
       "Dashboard",
       "OCR to Speech",
       "History Read",
+      "Devices",
       "Users",
       "Roles",
     ]);

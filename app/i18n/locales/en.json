@@ -3,6 +3,7 @@
     "dashboard": "Dashboard",
     "history": "History Read",
     "ocrTts": "OCR to Speech",
+    "devices": "Devices",
     "users": "Users",
     "roles": "Roles"
   },
@@ -117,6 +118,10 @@
     "ocrTts": {
       "title": "OCR to Speech",
       "subtitle": "Convert images to audio"
+    },
+    "devices": {
+      "title": "Device Management",
+      "subtitle": "Manage Raspberry Pi reading stations, API keys, and hardware telemetry"
     },
     "users": {
       "title": "User Management",

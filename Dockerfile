@@ -1,12 +1,12 @@
 FROM node:24-alpine AS development-dependencies-env
 COPY . /app
 WORKDIR /app
-RUN npm ci
+RUN yarn install --frozen-lockfile
 
 FROM node:24-alpine AS production-dependencies-env
 COPY ./package.json package-lock.json /app/
 WORKDIR /app
-RUN npm ci --omit=dev
+RUN yarn install --production --frozen-lockfile
 
 FROM node:24-alpine AS build-env
 COPY . /app/

@@ -131,7 +131,7 @@ describe("Frontend Integration - Reading Workflows", () => {
     await waitFor(() => {
       expect(screen.getByText("Halo ini teks hasil OCR terintegrasi.")).toBeInTheDocument();
     });
-    expect(createOcrTtsJob).toHaveBeenCalledWith(fakeFile, "female", "sample.png", "id");
+    expect(createOcrTtsJob).toHaveBeenCalledWith(fakeFile, "female", "sample.png", "id", "PRIVATE");
   });
 
   it("Integration 3: Reading History Table opens Detail Modal with full metadata and playable audio", async () => {

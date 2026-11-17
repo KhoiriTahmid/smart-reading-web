@@ -11,6 +11,7 @@ export default [
     index("routes/dashboard.tsx"),
     route("history", "routes/history.tsx"),
     route("ocr-tts", "routes/ocr-tts.tsx"),
+    route("devices", "routes/devices.tsx"),
     route("users", "routes/users.tsx"),
     route("roles", "routes/roles.tsx"),
     route("*", "routes/not-found.tsx"),

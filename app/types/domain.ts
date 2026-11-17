@@ -28,6 +28,7 @@ export const PERMISSION_KEYS = PERMISSION_SUB_KEYS.flatMap((key) =>
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
 
 export type ReadStatus = "done" | "processing" | "stopped" | "failed";
+export type ReadingVisibility = "PUBLIC" | "PRIVATE";
 
 export interface ReadingHistoryPage {
   pageNumber: number;
@@ -41,6 +42,10 @@ export interface ReadingHistoryPage {
 export interface ReadingHistory {
   id: string;
   title: string;
+  collectionName?: string | null;
+  visibility?: ReadingVisibility;
+  createdByDeviceId?: string | null;
+  deviceSerial?: string | null;
   reader: string;
   pages?: string;
   pageCount?: number;
@@ -96,6 +101,9 @@ export type ReadingJobStatus =
 export interface ReadingHistoryResponse {
   historyId: string;
   name: string | null;
+  collectionName?: string | null;
+  visibility?: ReadingVisibility;
+  createdByDeviceId?: string | null;
   extractedText: string | null;
   audioUrl: string | null;
   imageUrl: string | null;

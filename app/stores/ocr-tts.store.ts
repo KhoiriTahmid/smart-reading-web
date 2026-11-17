@@ -10,6 +10,7 @@ import type {
   ReadingHistoryPage,
   ReadingHistoryResponse,
   ReadingJobStatus,
+  ReadingVisibility,
   TtsVoice,
 } from "~/types/domain";
 
@@ -44,6 +45,7 @@ interface PersistedSessionState {
   fileMeta: FileMeta | null;
   lang: OcrLang;
   voice: TtsVoice;
+  visibility: ReadingVisibility;
   phase: Phase;
   jobStatus: ReadingJobStatus | null;
   historyId: string | null;
@@ -63,11 +65,16 @@ export interface OcrTtsStore extends PersistedSessionState {
   sent: boolean;
   setLang: (lang: OcrLang) => void;
   setVoice: (voice: TtsVoice) => void;
+  setVisibility: (visibility: ReadingVisibility) => void;
   setSent: (sent: boolean) => void;
   setText: (text: string) => void;
   setCurrentPage: (page: number) => void;
   pick: (f: File) => void;
-  convert: (lang?: OcrLang, voice?: TtsVoice) => Promise<void>;
+  convert: (
+    lang?: OcrLang,
+    voice?: TtsVoice,
+    visibility?: ReadingVisibility,
+  ) => Promise<void>;
   retry: () => Promise<void>;
   resumeIfNeeded: () => void;
   reset: () => void;
@@ -104,6 +111,7 @@ function saveSessionState(state: OcrTtsStore) {
       fileMeta: state.fileMeta,
       lang: state.lang,
       voice: state.voice,
+      visibility: state.visibility,
       phase: state.phase,
       jobStatus: state.jobStatus,
       historyId: state.historyId,
@@ -243,6 +251,7 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
     fileMeta: initialPersisted.fileMeta ?? null,
     lang: initialPersisted.lang ?? "id",
     voice: initialPersisted.voice ?? "female",
+    visibility: initialPersisted.visibility ?? "PRIVATE",
     sent: false,
     phase: initialPersisted.phase ?? "idle",
     jobStatus: initialPersisted.jobStatus ?? null,
@@ -259,6 +268,7 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
 
     setLang: (lang) => updateState({ lang }),
     setVoice: (voice) => updateState({ voice }),
+    setVisibility: (visibility) => updateState({ visibility }),
     setSent: (sent) => set({ sent }),
     setText: (text) => updateState({ text, sent: false }),
 
@@ -309,11 +319,21 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
       });
     },
 
-    convert: async (langArg?: OcrLang, voiceArg?: TtsVoice) => {
-      const { file, lang: stateLang, voice: stateVoice } = get();
+    convert: async (
+      langArg?: OcrLang,
+      voiceArg?: TtsVoice,
+      visibilityArg?: ReadingVisibility,
+    ) => {
+      const {
+        file,
+        lang: stateLang,
+        voice: stateVoice,
+        visibility: stateVisibility,
+      } = get();
       if (!file) return;
       const chosenLang = langArg ?? stateLang;
       const chosenVoice = voiceArg ?? stateVoice;
+      const chosenVisibility = visibilityArg ?? stateVisibility;
 
       stopPolling();
       const runId = activeRunId;
@@ -322,6 +342,7 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
       updateState({
         lang: chosenLang,
         voice: chosenVoice,
+        visibility: chosenVisibility,
         error: null,
         errorMessage: null,
         remark: null,
@@ -338,6 +359,7 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
           chosenVoice,
           file.name,
           chosenLang,
+          chosenVisibility,
         );
         applyJobState(created, runId, 0);
       } catch (err) {
@@ -415,6 +437,7 @@ export const useOcrTtsStore = create<OcrTtsStore>((set, get) => {
         fileMeta: null,
         lang: "id",
         voice: "female",
+        visibility: "PRIVATE",
         sent: false,
         phase: "idle",
         jobStatus: null,

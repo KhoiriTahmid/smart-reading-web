@@ -4,16 +4,23 @@ export interface AuthRole {
   permissions: Record<string, boolean>;
 }
 
+export interface AuthUserDevice {
+  deviceId: string;
+  serialNumber: string;
+  status?: "CONNECTED" | "DISCONNECTED";
+  lastSeenAt?: string | null;
+  activeReadingHistoryId?: string | null;
+  activeSessionUserId?: string | null;
+  sessionExpiresAt?: string | null;
+}
+
 export interface AuthUser {
   userId: string;
   name: string;
   email: string;
   picture?: string;
   role?: AuthRole;
-  device?: {
-    deviceId: string;
-    serialNumber: string;
-  } | null;
+  device?: AuthUserDevice | null;
 }
 
 export interface LoginInput {
@@ -40,4 +47,3 @@ export interface ResetPasswordInput {
   token: string;
   newPassword: string;
 }
-

@@ -1,6 +1,8 @@
 import {
   ChevronLeft,
   ChevronRight,
+  Globe,
+  Lock,
   RotateCcw,
   Send,
   Square,
@@ -16,7 +18,7 @@ import { Field, Select, Textarea } from "~/components/ui/field";
 import { Progress } from "~/components/ui/progress";
 import { useDevice } from "~/hooks/use-device-context";
 import { cn } from "~/lib/cn";
-import type { OcrLang, TtsVoice } from "~/types/domain";
+import type { OcrLang, ReadingVisibility, TtsVoice } from "~/types/domain";
 import { useOcrTts } from "../hooks/use-ocr-tts";
 
 const formatSize = (bytes: number) =>
@@ -134,7 +136,7 @@ export function OcrTtsPanel() {
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label={t("ocr.lang")}>
             <Select
               value={o.lang}
@@ -154,14 +156,61 @@ export function OcrTtsPanel() {
               <option value="male">{t("ocr.voices.male")}</option>
             </Select>
           </Field>
+          <Field
+            label={t("ocr.visibility", {
+              defaultValue: "Visibilitas",
+            })}
+          >
+            <Select
+              value={o.visibility}
+              onChange={(e) =>
+                o.setVisibility(e.target.value as ReadingVisibility)
+              }
+            >
+              <option value="PRIVATE">
+                {t("ocr.visibilities.private", {
+                  defaultValue: "Pribadi (Private)",
+                })}
+              </option>
+              <option value="PUBLIC">
+                {t("ocr.visibilities.public", {
+                  defaultValue: "Publik (Public)",
+                })}
+              </option>
+            </Select>
+          </Field>
         </div>
+
+        <p className="text-mute flex items-center gap-1.5 text-xs">
+          {o.visibility === "PRIVATE" ? (
+            <>
+              <Lock className="size-3.5 shrink-0" />
+              <span>
+                {t("ocr.visibilityHintPrivate", {
+                  defaultValue:
+                    "Pribadi: Hanya Anda dan Admin yang dapat melihat hasil unggahan ini.",
+                })}
+              </span>
+            </>
+          ) : (
+            <>
+              <Globe className="size-3.5 shrink-0" />
+              <span>
+                {t("ocr.visibilityHintPublic", {
+                  defaultValue:
+                    "Publik: Hasil unggahan dapat dilihat oleh pengguna lain di Riwayat Baca.",
+                })}
+              </span>
+            </>
+          )}
+        </p>
 
         <div className="flex gap-2">
           <Button
             variant="accent"
             className="flex-1"
             disabled={!o.file || running}
-            onClick={() => void o.convert(o.lang, o.voice)}
+            onClick={() => void o.convert(o.lang, o.voice, o.visibility)}
           >
             {running ? t("ocr.running") : t("ocr.convert")}
           </Button>

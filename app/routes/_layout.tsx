@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { Navigate, Outlet, redirect, useLocation } from "react-router";
 import { Header } from "~/components/layout/header";
+import { IdleSessionWatcher } from "~/components/layout/idle-session-watcher";
 import { NotFoundPage } from "~/components/layout/not-found-page";
 import { Sidebar } from "~/components/layout/sidebar";
 import type { DeviceOutletContext } from "~/hooks/use-device-context";
@@ -12,6 +14,7 @@ import {
   normalizePathname,
 } from "~/lib/permissions";
 import { getCurrentUser } from "~/services/auth.service";
+import { useDeviceStore } from "~/stores/device.store";
 import type { Route } from "./+types/_layout";
 
 export async function clientLoader() {
@@ -26,10 +29,23 @@ export async function clientLoader() {
 }
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
-  const { send } = useDeviceSocket();
   const { user } = loaderData;
+  const pairedSerial = useDeviceStore((s) => s.pairedSerial);
+  const setPairedSerial = useDeviceStore((s) => s.setPairedSerial);
+  const resetDeviceStore = useDeviceStore((s) => s.reset);
+
+  useEffect(() => {
+    const accountSerial = user?.device?.serialNumber ?? null;
+    if (!accountSerial) {
+      resetDeviceStore();
+    } else {
+      setPairedSerial(accountSerial);
+    }
+  }, [user?.userId, user?.device?.serialNumber, setPairedSerial, resetDeviceStore]);
+
+  const { send } = useDeviceSocket(pairedSerial);
   const { pathname } = useLocation();
-  const context: DeviceOutletContext = { send };
+  const context: DeviceOutletContext = { send, user };
 
   const normalized = normalizePathname(pathname);
   const firstAccessible = getFirstAccessibleRoute(user);
@@ -62,6 +78,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           </div>
         </main>
       </div>
+      <IdleSessionWatcher />
     </div>
   );
 }

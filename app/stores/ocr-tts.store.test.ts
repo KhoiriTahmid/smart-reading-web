@@ -142,6 +142,7 @@ describe("convert + polling", () => {
       "male",
       "page.png",
       "en",
+      "PRIVATE",
     );
     expect(store.getState().phase).toBe("running");
     expect(store.getState().historyId).toBe("h-1");

@@ -19,6 +19,13 @@ export const NAV_ROUTE_PERMISSIONS: Record<string, readonly string[]> = {
     "READING_HISTORY.UPDATE",
     "READING_HISTORY.DELETE",
   ],
+  "/devices": [
+    "DEVICE.LIST",
+    "DEVICE.DETAIL",
+    "DEVICE.CREATE",
+    "DEVICE.UPDATE",
+    "DEVICE.DELETE",
+  ],
   "/users": [
     "USER.LIST",
     "USER.DETAIL",
@@ -39,6 +46,7 @@ export const ORDERED_NAV_ROUTES = [
   "/",
   "/ocr-tts",
   "/history",
+  "/devices",
   "/users",
   "/roles",
 ] as const;

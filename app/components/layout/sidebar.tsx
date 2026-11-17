@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Cpu,
   History,
   LayoutDashboard,
   Loader2,
@@ -14,6 +15,7 @@ import { NavLink, useNavigate } from "react-router";
 import { cn } from "~/lib/cn";
 import { canAccessRoute } from "~/lib/permissions";
 import { logout } from "~/services/auth.service";
+import { useDeviceStore } from "~/stores/device.store";
 import { useOcrTtsStore } from "~/stores/ocr-tts.store";
 import type { AuthUser } from "~/types/auth";
 
@@ -21,6 +23,7 @@ const items = [
   { to: "/", key: "nav.dashboard", icon: LayoutDashboard },
   { to: "/ocr-tts", key: "nav.ocrTts", icon: ScanText },
   { to: "/history", key: "nav.history", icon: History },
+  { to: "/devices", key: "nav.devices", icon: Cpu },
   { to: "/users", key: "nav.users", icon: Users },
   { to: "/roles", key: "nav.roles", icon: ShieldCheck },
 ] as const;
@@ -39,6 +42,7 @@ export function Sidebar({ user }: { user: AuthUser }) {
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
   const resetOcrStore = useOcrTtsStore((s) => s.reset);
+  const resetDeviceStore = useDeviceStore((s) => s.reset);
   const visibleItems = items.filter((item) => canAccessRoute(user, item.to));
 
   const avatar = user.picture ? (
@@ -63,6 +67,7 @@ export function Sidebar({ user }: { user: AuthUser }) {
       // The session may already be expired; still return to the login page.
     } finally {
       resetOcrStore();
+      resetDeviceStore();
       navigate("/login", { replace: true });
     }
   };
