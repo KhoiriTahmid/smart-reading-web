@@ -63,6 +63,7 @@ export function HistoryDetailModal({
   const activePage = detail?.pagesData?.find((p) => p.pageNumber === selectedPage);
   const currentText = activePage?.text ?? detail?.extractedText ?? "";
   const currentAudio = activePage?.audioUrl ?? detail?.audioUrl ?? "";
+  const currentSourceUrl = activePage?.imageUrl ?? detail?.imageUrl ?? "";
 
   const isFromDevice = Boolean(
     detail?.createdByDeviceId || detail?.deviceSerial,
@@ -70,8 +71,13 @@ export function HistoryDetailModal({
   const isPdf = Boolean(
     detail?.sourceMimeType === "application/pdf" ||
       detail?.title?.toLowerCase().endsWith(".pdf") ||
-      detail?.imageUrl?.toLowerCase().includes(".pdf"),
+      currentSourceUrl.toLowerCase().includes(".pdf"),
   );
+  const pdfPageNumber = activePage?.sourcePageNumber ?? selectedPage;
+  const pdfViewerUrl =
+    isPdf && currentSourceUrl
+      ? `${currentSourceUrl.split("#")[0]}#page=${pdfPageNumber}`
+      : currentSourceUrl;
 
   useEffect(() => {
     if (isPlayingAll && audioRef.current && currentAudio) {
@@ -456,9 +462,9 @@ export function HistoryDetailModal({
                         defaultValue: "Source Image",
                       })}
                 </span>
-                {detail.imageUrl && (
+                {currentSourceUrl && (
                   <a
-                    href={detail.imageUrl}
+                    href={pdfViewerUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="text-acc inline-flex items-center gap-1 text-xs font-medium hover:underline"
@@ -470,11 +476,12 @@ export function HistoryDetailModal({
                   </a>
                 )}
               </div>
-              {detail.imageUrl ? (
+              {currentSourceUrl ? (
                 isPdf ? (
                   <div className="border-line bg-soft relative flex h-64 w-full flex-col overflow-hidden rounded-xl border">
                     <object
-                      data={detail.imageUrl}
+                      key={`${currentSourceUrl}-${pdfPageNumber}`}
+                      data={pdfViewerUrl}
                       type="application/pdf"
                       className="h-full w-full"
                     >
@@ -484,7 +491,7 @@ export function HistoryDetailModal({
                           {detail.title || "PDF Document"}
                         </p>
                         <a
-                          href={detail.imageUrl}
+                          href={pdfViewerUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 rounded-lg bg-acc px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90"
@@ -499,13 +506,13 @@ export function HistoryDetailModal({
                   </div>
                 ) : (
                   <a
-                    href={detail.imageUrl}
+                    href={currentSourceUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="border-line bg-soft flex h-64 items-center justify-center overflow-hidden rounded-xl border p-1"
                   >
                     <img
-                      src={detail.imageUrl}
+                      src={currentSourceUrl}
                       alt={detail.title}
                       className="max-h-full max-w-full object-contain"
                     />

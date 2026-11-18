@@ -37,6 +37,8 @@ export interface ReadingHistoryPage {
   avgConfidence?: number;
   audioKey?: string | null;
   audioUrl?: string | null;
+  sourcePageNumber?: number;
+  imageUrl?: string | null;
 }
 
 export interface ReadingHistory {
