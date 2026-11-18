@@ -15,7 +15,6 @@ import { Slider } from "~/components/ui/slider";
 import type { DeviceOutletContext } from "~/hooks/use-device-context";
 import { useDeviceStore } from "~/stores/device.store";
 import type { ConnStatus, DeviceMode } from "../types";
-import { ConfirmButton } from "~/components/ui/confirm-button";
 
 const presets = [0.75, 1, 1.25, 1.5];
 
@@ -67,6 +66,7 @@ export function DeviceControls({
   useEffect(() => setSpd(speed), [speed]);
 
   const offline = status !== "open";
+  const isIdle = mode === "off" || mode === "standby";
   const busy = mode === "off" || mode === "restarting";
   const locked = offline || busy;
   const restarting = mode === "restarting";
@@ -202,28 +202,30 @@ export function DeviceControls({
           <RotateCcw className="size-4" />
           {t("dashboardControls.restart")}
         </Button>
-        {mode === "off" ? (
+        {isIdle ? (
           <Button
             variant="accent"
             disabled={offline}
-            onClick={() => send({ type: "power", mode: "on" })}
+            onClick={() => {
+              patchState({ mode: "reading" });
+              send({ type: "power", mode: "on" });
+            }}
           >
             <Power className="size-4" />
             {t("dashboardControls.powerOn")}
           </Button>
         ) : (
-          <ConfirmButton
+          <Button
             variant="danger"
-            label={
-              <>
-                <Power className="size-4" />
-                {t("dashboardControls.powerOff")}
-              </>
-            }
-            confirmLabel={t("dashboardControls.confirm")}
-            disabled={offline || mode === "restarting"}
-            onConfirm={() => send({ type: "power", mode: "off" })}
-          />
+            disabled={offline}
+            onClick={() => {
+              patchState({ mode: "off" });
+              send({ type: "power", mode: "off" });
+            }}
+          >
+            <Power className="size-4" />
+            {t("dashboardControls.powerOff")}
+          </Button>
         )}
       </div>
     </Card>
