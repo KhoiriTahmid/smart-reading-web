@@ -195,17 +195,13 @@ export function DeviceControls({
       </div>
 
       <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <ConfirmButton
-          label={
-            <>
-              <RotateCcw className="size-4" />
-              {t("dashboardControls.restart")}
-            </>
-          }
-          confirmLabel={t("dashboardControls.confirm")}
-          disabled={offline || busy}
-          onConfirm={() => send({ type: "power", mode: "restart" })}
-        />
+        <Button
+          disabled={offline}
+          onClick={() => send({ type: "power", mode: "restart" })}
+        >
+          <RotateCcw className="size-4" />
+          {t("dashboardControls.restart")}
+        </Button>
         {mode === "off" ? (
           <Button
             variant="accent"
