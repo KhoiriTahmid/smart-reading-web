@@ -11,6 +11,7 @@ interface RawUser {
   userId?: string;
   name: string;
   email: string;
+  picture?: string | null;
   roleId?: string;
   role?: {
     roleId: string;
@@ -33,6 +34,7 @@ function toUser(raw: RawUser): User {
     id: raw.userId ?? raw.id ?? "",
     name: raw.name,
     email: raw.email,
+    picture: raw.picture ?? null,
     roleId: raw.roleId ?? raw.role?.roleId ?? "",
     status: raw.status ?? (raw.deletedAt ? "inactive" : "active"),
   };

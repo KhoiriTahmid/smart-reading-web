@@ -64,12 +64,22 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
     isKnownAppRoute(normalized) && canAccessRoute(user, normalized);
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div className="flex h-dvh overflow-hidden bg-bg">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-bg focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <Sidebar user={user} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header user={user} />
-        <main className="flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-8">
-          <div className="mx-auto w-full max-w-full">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 scroll-pt-24 overflow-y-auto px-4 py-6 focus:outline-none md:px-8 md:py-7"
+        >
+          <div className="mx-auto w-full max-w-[1400px]">
             {allowed ? (
               <Outlet context={context} />
             ) : (

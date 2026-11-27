@@ -53,6 +53,8 @@ export function UserForm({
       >
         <Field label={t("users.name")}>
           <Input
+            name="name"
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("users.namePh")}
@@ -61,7 +63,10 @@ export function UserForm({
         </Field>
         <Field label={t("users.email")}>
           <Input
+            name="email"
             type="email"
+            autoComplete="email"
+            spellCheck={false}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t("users.emailPh")}
@@ -70,11 +75,13 @@ export function UserForm({
         </Field>
         <Field label={t("users.password", { defaultValue: "Password" })}>
           <Input
+            name="password"
             type="password"
+            autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={t("users.passwordPh", {
-              defaultValue: "Min. 8 characters",
+              defaultValue: "Min. 8 characters…",
             })}
             minLength={8}
             maxLength={128}
@@ -82,7 +89,11 @@ export function UserForm({
           />
         </Field>
         <Field label={t("users.role")}>
-          <Select value={roleId} onChange={(e) => setRoleId(e.target.value)}>
+          <Select
+            name="roleId"
+            value={roleId}
+            onChange={(e) => setRoleId(e.target.value)}
+          >
             {roles.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}

@@ -61,16 +61,16 @@ export function OcrTtsPanel() {
     switch (o.jobStatus) {
       case "PENDING":
         return t("ocr.stages.pending", {
-          defaultValue: "Queued for processing...",
+          defaultValue: "Queued for processing…",
         });
       case "OCR_PROCESSING":
         return t("ocr.stages.ocr", {
-          defaultValue: "Extracting text from image (OCR)...",
+          defaultValue: "Extracting text from image (OCR)…",
         });
       case "OCR_DONE":
       case "TTS_PROCESSING":
         return t("ocr.stages.tts", {
-          defaultValue: "Synthesizing speech (TTS)...",
+          defaultValue: "Synthesizing speech (TTS)…",
         });
       default:
         return t("ocr.running");
@@ -105,14 +105,16 @@ export function OcrTtsPanel() {
             if (f) o.pick(f);
           }}
           className={cn(
-            "border-line text-mute flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-[1.5px] border-dashed px-5 py-9 text-center transition-colors",
+            "border-line text-mute bg-bg/50 flex cursor-pointer flex-col items-center gap-2.5 rounded-2xl border-[1.5px] border-dashed px-5 py-10 text-center transition-[border-color,background-color,color] focus-within:border-acc focus-within:ring-2 focus-within:ring-acc/20",
             drag
               ? "border-acc bg-accbg text-acc"
-              : "hover:border-acc hover:bg-accbg hover:text-acc",
+              : "hover:border-acc hover:bg-accbg/60 hover:text-acc",
           )}
         >
-          <Upload className="size-7" />
-          <span className="text-ink text-sm font-semibold">
+          <div className="bg-card border-line grid size-12 place-items-center rounded-2xl border shadow-xs">
+            <Upload className="size-5" aria-hidden="true" />
+          </div>
+          <span className="text-ink max-w-full truncate text-sm font-semibold">
             {activeFileName
               ? activeFileSize > 0
                 ? `${activeFileName} · ${formatSize(activeFileSize)}`

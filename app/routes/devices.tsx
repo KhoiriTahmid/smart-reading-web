@@ -118,6 +118,15 @@ export default function DevicesRoute() {
       .catch(() => setQrDataUrl(""));
   }, [qrModalSerial, getPairUrl]);
 
+  useEffect(() => {
+    if (!qrModalSerial) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setQrModalSerial(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [qrModalSerial]);
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = newSerial.trim();
@@ -201,7 +210,7 @@ export default function DevicesRoute() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="flex items-center gap-3.5">
           <div className="bg-acc/15 text-acc grid size-11 place-items-center rounded-xl">
-            <Cpu className="size-5" />
+            <Cpu className="size-5" aria-hidden="true" />
           </div>
           <div>
             <p className="text-mute text-xs font-semibold">
@@ -215,7 +224,7 @@ export default function DevicesRoute() {
 
         <Card className="flex items-center gap-3.5">
           <div className="bg-ok/15 text-ok grid size-11 place-items-center rounded-xl">
-            <Radio className="size-5" />
+            <Radio className="size-5" aria-hidden="true" />
           </div>
           <div>
             <p className="text-mute text-xs font-semibold">
@@ -231,7 +240,7 @@ export default function DevicesRoute() {
 
         <Card className="flex items-center gap-3.5">
           <div className="bg-acc/15 text-acc grid size-11 place-items-center rounded-xl">
-            <QrCode className="size-5" />
+            <QrCode className="size-5" aria-hidden="true" />
           </div>
           <div>
             <p className="text-mute text-xs font-semibold">
@@ -247,7 +256,7 @@ export default function DevicesRoute() {
 
         <Card className="flex items-center gap-3.5">
           <div className="bg-warn/15 text-warn grid size-11 place-items-center rounded-xl">
-            <KeyRound className="size-5" />
+            <KeyRound className="size-5" aria-hidden="true" />
           </div>
           <div>
             <p className="text-mute text-xs font-semibold">
@@ -367,11 +376,14 @@ export default function DevicesRoute() {
               placeholder={t("devices.serialPlaceholder", {
                 defaultValue: "Nomor Seri Baru (contoh: SR-RPI4-002)",
               })}
+              aria-label={t("devices.serialPlaceholder", {
+                defaultValue: "Nomor Seri Baru (contoh: SR-RPI4-002)",
+              })}
               className="font-mono"
             />
           </div>
           <Button type="submit" variant="primary" disabled={creating}>
-            <Plus className="size-4" />
+            <Plus className="size-4" aria-hidden="true" />
             {creating
               ? t("devices.registering", { defaultValue: "Mendaftarkan..." })
               : t("devices.registerBtn", { defaultValue: "Daftarkan Alat" })}
@@ -435,10 +447,11 @@ export default function DevicesRoute() {
                             ? "primary"
                             : "ghost"
                         }
+                        aria-pressed={pairedSerial === dev.serialNumber}
                         onClick={() => setPairedSerial(dev.serialNumber)}
                         title="Pantau telemetri dan kontrol perangkat keras stasiun ini"
                       >
-                        <Radio className="size-3.5" />
+                        <Radio className="size-3.5" aria-hidden="true" />
                         <span>
                           {pairedSerial === dev.serialNumber
                             ? "Dipantau"
@@ -451,7 +464,7 @@ export default function DevicesRoute() {
                         onClick={() => setQrModalSerial(dev.serialNumber)}
                         title="Tampilkan Gambar QR Code Stasiun Baca"
                       >
-                        <QrCode className="size-3.5" />
+                        <QrCode className="size-3.5" aria-hidden="true" />
                         <span>QR Code</span>
                       </Button>
                       <Button
@@ -460,12 +473,13 @@ export default function DevicesRoute() {
                         onClick={() => void handleRegenerateKey(dev.deviceId)}
                         title="Buat ulang API Key untuk Raspberry Pi ini"
                       >
-                        <RefreshCw className="size-3.5" />
+                        <RefreshCw className="size-3.5" aria-hidden="true" />
                         <span>Reset API Key</span>
                       </Button>
                       <ConfirmButton
                         size="sm"
                         variant="ghost"
+                        iconOnly
                         label="Hapus"
                         confirmLabel="Yakin?"
                         onConfirm={() => void handleDelete(dev.deviceId)}
@@ -502,7 +516,7 @@ export default function DevicesRoute() {
           aria-labelledby="qr-modal-title"
         >
           <div
-            className="border-line bg-card flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border p-6 text-center shadow-2xl"
+            className="border-line bg-card flex max-h-[90dvh] w-full max-w-md flex-col items-center gap-4 overflow-y-auto overscroll-contain rounded-2xl border p-6 text-center shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex w-full items-start justify-between">
@@ -515,9 +529,10 @@ export default function DevicesRoute() {
               <button
                 type="button"
                 onClick={() => setQrModalSerial(null)}
-                className="text-mute hover:bg-soft grid size-8 place-items-center rounded-lg"
+                aria-label={t("history.modal.close", { defaultValue: "Tutup" })}
+                className="text-mute hover:bg-soft hover:text-ink grid size-8 place-items-center rounded-lg transition-colors"
               >
-                <X className="size-4" />
+                <X className="size-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -526,11 +541,13 @@ export default function DevicesRoute() {
                 <img
                   src={qrDataUrl}
                   alt={`QR Code ${qrModalSerial}`}
+                  width={240}
+                  height={240}
                   className="size-60 object-contain"
                 />
               ) : (
                 <div className="grid size-60 place-items-center text-xs text-gray-500">
-                  Membuat QR Code...
+                  Membuat QR Code…
                 </div>
               )}
               <span className="font-mono text-xs font-bold text-gray-900">
@@ -559,7 +576,7 @@ export default function DevicesRoute() {
                   navigate(`/?serial=${encodeURIComponent(targetSerial)}`);
                 }}
               >
-                <ExternalLink className="size-3.5" />
+                <ExternalLink className="size-3.5" aria-hidden="true" />
                 <span>Simulasikan Scan QR Sekarang</span>
               </Button>
 
@@ -570,12 +587,12 @@ export default function DevicesRoute() {
               >
                 {copiedQrUrl ? (
                   <>
-                    <Check className="size-3.5" />
+                    <Check className="size-3.5" aria-hidden="true" />
                     <span>URL Tersalin</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5" />
+                    <Copy className="size-3.5" aria-hidden="true" />
                     <span>Salin URL</span>
                   </>
                 )}
@@ -587,7 +604,7 @@ export default function DevicesRoute() {
                   download={`QR-${qrModalSerial}.png`}
                   className="border-line hover:bg-soft inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors"
                 >
-                  <Download className="size-3.5" />
+                  <Download className="size-3.5" aria-hidden="true" />
                   <span>Unduh PNG</span>
                 </a>
               )}

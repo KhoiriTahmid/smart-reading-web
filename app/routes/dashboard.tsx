@@ -3,6 +3,7 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  Eye,
   Pause,
   Play,
   QrCode,
@@ -224,11 +225,18 @@ export default function DashboardRoute() {
 
   return (
     <div className="flex flex-col gap-5">
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {pairedSerial
+          ? `${pairedSerial}: ${isDeviceOnline ? "Online" : "Menunggu Alat"}, ${d.mode}`
+          : t("dashboard.station.unpairedTitle", {
+              defaultValue: "Belum Terhubung ke Alat Pembaca",
+            })}
+      </div>
       {/* Scanner Station & Session Banner */}
       <Card className="border-acc/30 flex flex-col justify-between gap-4 border lg:flex-row lg:items-center">
         <div className="flex items-start gap-3.5">
           <div className="bg-acc/15 text-acc grid size-11 shrink-0 place-items-center rounded-xl">
-            <QrCode className="size-5" />
+            <QrCode className="size-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -241,7 +249,7 @@ export default function DashboardRoute() {
               </h2>
               {pairedSerial && (
                 <Badge tone={isDeviceOnline ? "ok" : "warn"}>
-                  <Radio className="mr-1 inline size-3" />
+                  <Radio className="mr-1 inline size-3" aria-hidden="true" />
                   {isDeviceOnline ? "Online" : "Menunggu Alat"}
                 </Badge>
               )}
@@ -282,7 +290,7 @@ export default function DashboardRoute() {
             variant="primary"
             onClick={() => setSessionModalOpen(true)}
           >
-            <Sliders className="size-3.5" />
+            <Sliders className="size-3.5" aria-hidden="true" />
             {pairedSerial
               ? t("dashboard.station.configureSession", {
                   defaultValue: "Atur / Mulai Sesi Membaca",
@@ -311,7 +319,7 @@ export default function DashboardRoute() {
                 defaultValue: "Putuskan Alat",
               })}
             >
-              <Unplug className="size-3.5" />
+              <Unplug className="size-3.5" aria-hidden="true" />
               {t("dashboard.station.unpair", {
                 defaultValue: "Putuskan",
               })}
@@ -395,6 +403,7 @@ export default function DashboardRoute() {
                       <Button
                         size="sm"
                         variant={isPlayingAll ? "accent" : "ghost"}
+                        aria-pressed={isPlayingAll}
                         onClick={() => {
                           if (isPlayingAll) {
                             setIsPlayingAll(false);
@@ -407,12 +416,12 @@ export default function DashboardRoute() {
                       >
                         {isPlayingAll ? (
                           <>
-                            <Pause className="size-3.5" />
+                            <Pause className="size-3.5" aria-hidden="true" />
                             <span>Pause Semua</span>
                           </>
                         ) : (
                           <>
-                            <Play className="size-3.5" />
+                            <Play className="size-3.5" aria-hidden="true" />
                             <span>Putar Semua Halaman</span>
                           </>
                         )}
@@ -429,7 +438,7 @@ export default function DashboardRoute() {
                             send({ type: "play_text", text: currentText })
                           }
                         >
-                          <Send className="size-3.5" />
+                          <Send className="size-3.5" aria-hidden="true" />
                           <span>Putar di Alat</span>
                         </Button>
                       )}
@@ -441,6 +450,7 @@ export default function DashboardRoute() {
                     ref={audioRef}
                     controls
                     src={currentAudio}
+                    aria-label={`${nowReading.title} - ${t("ocr.audio", { defaultValue: "Audio Halaman" })} ${selectedPage}`}
                     className="h-9 w-full"
                     onLoadedMetadata={(e) => {
                       e.currentTarget.defaultPlaybackRate = d.speed;
@@ -484,8 +494,8 @@ export default function DashboardRoute() {
               </div>
 
               {/* Multi-page navigation bar */}
-              <div className="bg-soft flex items-center justify-between rounded-xl px-3.5 py-2 text-xs">
-                <span className="text-mute font-semibold">
+              <div className="bg-soft/80 border-line/70 flex items-center justify-between rounded-xl border px-3.5 py-2 text-xs">
+                <span className="text-mute font-semibold tabular-nums">
                   {t("ocr.pageInfo", {
                     current: selectedPage,
                     total: totalPages,
@@ -497,34 +507,40 @@ export default function DashboardRoute() {
                     size="sm"
                     variant="ghost"
                     disabled={selectedPage <= 1}
+                    aria-label={t("ocr.prevPage", {
+                      defaultValue: "Halaman sebelumnya",
+                    })}
                     onClick={() => setSelectedPage((p) => Math.max(1, p - 1))}
                   >
-                    <ChevronLeft className="size-4" />
+                    <ChevronLeft className="size-4" aria-hidden="true" />
                   </Button>
-                  <span className="px-2 font-mono font-semibold">
+                  <span className="px-2 font-mono font-semibold tabular-nums">
                     {selectedPage} / {totalPages}
                   </span>
                   <Button
                     size="sm"
                     variant="ghost"
                     disabled={selectedPage >= totalPages}
+                    aria-label={t("ocr.nextPage", {
+                      defaultValue: "Halaman berikutnya",
+                    })}
                     onClick={() =>
                       setSelectedPage((p) => Math.min(totalPages, p + 1))
                     }
                   >
-                    <ChevronRight className="size-4" />
+                    <ChevronRight className="size-4" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
 
               {/* Extracted Text Box */}
-              <div className="border-line bg-bg max-h-56 min-h-36 overflow-y-auto rounded-xl border p-3.5 text-sm leading-relaxed whitespace-pre-wrap">
+              <div className="border-line bg-bg max-h-56 min-h-36 overflow-y-auto rounded-xl border p-4 text-sm leading-relaxed whitespace-pre-wrap">
                 {currentText || (
                   <span className="text-mute italic">
                     {nowReading.pageCount === 0
                       ? t("dashboard.nowReading.waitingScanText", {
                           defaultValue:
-                            "Menunggu hasil pindaian kamera kiri (Hal 1) dan kamera kanan (Hal 2) dari alat...",
+                            "Menunggu hasil pindaian kamera kiri (Hal 1) dan kamera kanan (Hal 2) dari alat…",
                         })
                       : t("history.modal.noText", {
                           defaultValue: "Belum ada teks terekstrak.",
@@ -535,7 +551,7 @@ export default function DashboardRoute() {
             </>
           ) : (
             <div className="bg-soft text-mute flex min-h-48 flex-col items-center justify-center gap-2 rounded-xl p-6 text-center text-xs">
-              <BookOpen className="text-acc size-7" />
+              <BookOpen className="text-acc size-7" aria-hidden="true" />
               <p>
                 {t("dashboard.nowReading.noBookYet", {
                   defaultValue:
@@ -567,7 +583,7 @@ export default function DashboardRoute() {
                       defaultValue: "Lihat Semua",
                     })}
                   </span>
-                  <ArrowRight className="size-3.5" />
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>
               }
             />
@@ -586,16 +602,16 @@ export default function DashboardRoute() {
                   return (
                     <div
                       key={item.id}
-                      className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition-colors ${
+                      className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition-[background-color,border-color] ${
                         isCurrent
-                          ? "border-acc bg-acc/10"
-                          : "border-line bg-soft/60 hover:bg-soft"
+                          ? "border-acc/50 bg-accbg/60"
+                          : "border-line bg-soft/50 hover:bg-soft"
                       }`}
                     >
                       <button
                         type="button"
                         onClick={() => setSelectedHistoryId(item.id)}
-                        className="min-w-0 flex-1 text-left"
+                        className="min-w-0 flex-1 rounded-lg text-left"
                       >
                         <div className="flex items-center gap-2">
                           <p className="truncate text-sm font-bold">
@@ -608,11 +624,11 @@ export default function DashboardRoute() {
                             <Badge tone="neutral">{item.collectionName}</Badge>
                           )}
                         </div>
-                        <p className="text-mute mt-0.5 line-clamp-1 text-xs">
+                        <p className="text-mute mt-0.5 line-clamp-1 text-xs tabular-nums">
                           {item.pageCount ?? 1} halaman ·{" "}
                           {item.extractedText
                             ? item.extractedText.slice(0, 70)
-                            : "Menunggu pindaian..."}
+                            : "Menunggu pindaian…"}
                         </p>
                       </button>
 
@@ -633,9 +649,12 @@ export default function DashboardRoute() {
                         <Button
                           size="sm"
                           variant="ghost"
+                          title={t("history.detail", { defaultValue: "Detail" })}
+                          aria-label={`${t("history.detail", { defaultValue: "Detail" })} ${item.title}`}
                           onClick={() => setDetailModalItem(item)}
+                          className="size-8 p-0"
                         >
-                          Detail
+                          <Eye className="size-4" aria-hidden="true" />
                         </Button>
                       </div>
                     </div>
@@ -660,7 +679,7 @@ export default function DashboardRoute() {
                   defaultValue: "Buka Riwayat Bacaan",
                 })}
               </span>
-              <ArrowRight className="size-3.5" />
+              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
         </Card>

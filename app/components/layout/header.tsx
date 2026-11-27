@@ -38,9 +38,9 @@ export function Header({ user }: { user?: AuthUser }) {
   const page = isAccessible ? (pageKeys[normalized] ?? "dashboard") : "notFound";
 
   return (
-    <header className="bg-bg border-line flex items-center justify-between gap-4 border-b px-6 py-6 md:px-8">
-      <div className="min-w-0 flex flex-col gap-2">
-        <h1 className="truncate text-2xl font-bold tracking-tight">
+    <header className="bg-bg/90 border-line sticky top-0 z-20 flex items-center justify-between gap-4 border-b px-5 py-4 backdrop-blur-md md:px-8 md:py-5">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h1 className="truncate text-xl font-bold tracking-tight md:text-2xl">
           {t(`pages.${page}.title`)}
         </h1>
         <p className="text-mute truncate text-xs">
@@ -49,12 +49,17 @@ export function Header({ user }: { user?: AuthUser }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-2.5">
-        <Badge
-          tone={statusTone[status] ?? "neutral"}
-          className="hidden sm:inline-flex"
-        >
-          {t(`header.status.${status}`)}
-        </Badge>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <Badge
+            tone={statusTone[status] ?? "neutral"}
+            className="hidden sm:inline-flex"
+          >
+            {t(`header.status.${status}`)}
+          </Badge>
+          <span className="sr-only sm:hidden">
+            {t(`header.status.${status}`)}
+          </span>
+        </div>
         <LanguageSwitcher />
         <ThemeToggle />
       </div>

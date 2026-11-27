@@ -33,7 +33,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center rounded-xl font-semibold transition active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45",
+        "inline-flex items-center justify-center rounded-xl font-semibold transition-[background-color,border-color,color,opacity,transform] active:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-45",
         variants[variant],
         sizes[size],
         className,

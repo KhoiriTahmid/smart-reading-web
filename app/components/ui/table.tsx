@@ -10,7 +10,7 @@ export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>)
 }
 
 export function TableHead(props: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead {...props} />;
+  return <thead className="bg-soft/60" {...props} />;
 }
 
 export function TableBody(props: HTMLAttributes<HTMLTableSectionElement>) {
@@ -18,7 +18,15 @@ export function TableBody(props: HTMLAttributes<HTMLTableSectionElement>) {
 }
 
 export function TableRow({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={cn("border-line border-b last:border-b-0", className)} {...props} />;
+  return (
+    <tr
+      className={cn(
+        "border-line hover:bg-soft/45 border-b transition-colors last:border-b-0",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function TableHeadCell({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {

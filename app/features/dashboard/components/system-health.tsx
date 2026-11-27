@@ -23,12 +23,12 @@ function Metric({
   valueClass?: string;
 }) {
   return (
-    <div className="bg-soft rounded-xl p-3">
+    <div className="bg-soft/75 border-line/70 rounded-xl border p-3.5">
       <p className="text-mute flex items-center gap-1.5 text-[11px] font-medium">
-        <span className="size-2 rounded-full" style={{ background: color }} />
+        <span className="size-2 rounded-full" style={{ background: color }} aria-hidden="true" />
         {label}
       </p>
-      <p className={cn("mt-1 text-lg font-bold", valueClass)}>
+      <p className={cn("mt-1.5 text-lg font-bold tabular-nums", valueClass)}>
         {value === undefined ? "—" : Math.round(value)}
         <span className="text-mute ml-0.5 text-xs font-medium">{unit}</span>
       </p>

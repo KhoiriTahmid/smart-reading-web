@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { UserAvatar } from "~/components/ui/avatar";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
 import { ConfirmButton } from "~/components/ui/confirm-button";
@@ -12,14 +13,6 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import type { Role, User } from "~/types/domain";
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
 interface UsersTableProps {
   users: User[];
@@ -59,9 +52,7 @@ export function UsersTable({
             <TableRow key={u.id}>
               <TableCell>
                 <div className="flex items-center gap-3">
-                  <div className="bg-infobg text-info grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold">
-                    {initials(u.name)}
-                  </div>
+                  <UserAvatar name={u.name} picture={u.picture} size="md" />
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{u.name}</p>
                     <p className="text-mute truncate text-xs">{u.email}</p>
@@ -70,6 +61,7 @@ export function UsersTable({
               </TableCell>
               <TableCell className="w-44">
                 <Select
+                  aria-label={`${t("users.cols.role")} ${u.name}`}
                   value={u.roleId}
                   onChange={(e) => onChangeRole(u.id, e.target.value)}
                 >
@@ -89,6 +81,7 @@ export function UsersTable({
                 <ConfirmButton
                   size="sm"
                   variant="ghost"
+                  iconOnly
                   label={t("users.remove")}
                   confirmLabel={t("users.confirm")}
                   onConfirm={() => onRemove(u.id)}

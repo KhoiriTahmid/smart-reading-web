@@ -37,10 +37,10 @@ function Tile({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-soft flex flex-col gap-3 rounded-xl p-4">
+    <div className="bg-soft/75 border-line/70 flex flex-col gap-3 rounded-xl border p-4">
       <div className="flex items-center justify-between text-[13px] font-semibold">
         <span>{title}</span>
-        {value && <span className="text-acc font-mono text-xs">{value}</span>}
+        {value && <span className="text-acc font-mono text-xs tabular-nums">{value}</span>}
       </div>
       {children}
     </div>
@@ -104,6 +104,8 @@ export function DeviceControls({
             min={0}
             max={100}
             disabled={restarting}
+            aria-label={t("dashboardControls.volume")}
+            aria-valuetext={`${vol}%`}
             onValueChange={(v) => {
               setVol(v);
               patchState({ volume: v });
@@ -114,12 +116,18 @@ export function DeviceControls({
             size="sm"
             disabled={restarting}
             onClick={toggleMute}
+            aria-pressed={muted}
+            aria-label={
+              muted
+                ? t("dashboardControls.unmute")
+                : t("dashboardControls.mute")
+            }
             className="self-start"
           >
             {muted ? (
-              <Volume2 className="size-4" />
+              <Volume2 className="size-4" aria-hidden="true" />
             ) : (
-              <VolumeX className="size-4" />
+              <VolumeX className="size-4" aria-hidden="true" />
             )}
             {muted
               ? t("dashboardControls.unmute")
@@ -137,6 +145,8 @@ export function DeviceControls({
             max={1.5}
             step={0.05}
             disabled={restarting}
+            aria-label={t("dashboardControls.speed")}
+            aria-valuetext={`${spd.toFixed(2).replace(/0$/, "").replace(/\.$/, "")}x`}
             onValueChange={(v) => {
               setSpd(v);
               patchState({ speed: v });
@@ -146,18 +156,26 @@ export function DeviceControls({
               send({ type: "tts_speed", value: v });
             }}
           />
-          <div className="flex flex-wrap gap-2">
-            {presets.map((p) => (
-              <Button
-                key={p}
-                size="sm"
-                variant={Math.abs(spd - p) < 0.03 ? "accent" : "ghost"}
-                disabled={restarting}
-                onClick={() => setSpeed(p)}
-              >
-                {p}x
-              </Button>
-            ))}
+          <div
+            role="group"
+            aria-label={t("dashboardControls.speed")}
+            className="flex flex-wrap gap-2"
+          >
+            {presets.map((p) => {
+              const active = Math.abs(spd - p) < 0.03;
+              return (
+                <Button
+                  key={p}
+                  size="sm"
+                  variant={active ? "accent" : "ghost"}
+                  disabled={restarting}
+                  aria-pressed={active}
+                  onClick={() => setSpeed(p)}
+                >
+                  {p}x
+                </Button>
+              );
+            })}
           </div>
         </Tile>
 
@@ -169,23 +187,30 @@ export function DeviceControls({
             size="sm"
             variant="accent"
             disabled={locked}
+            aria-label={t("dashboardControls.next")}
             onClick={() => send({ type: "flip", step: 1 })}
           >
             {t("dashboardControls.next")}
-            <ArrowRight className="size-4" />
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Button>
           <Button
             variant="primary"
             size="sm"
             disabled={locked}
+            aria-pressed={paused}
+            aria-label={
+              paused
+                ? t("dashboardControls.resume")
+                : t("dashboardControls.pause")
+            }
             onClick={() =>
               send({ type: "speech", action: paused ? "resume" : "pause" })
             }
           >
             {paused ? (
-              <Play className="size-4" />
+              <Play className="size-4" aria-hidden="true" />
             ) : (
-              <Pause className="size-4" />
+              <Pause className="size-4" aria-hidden="true" />
             )}
             {paused
               ? t("dashboardControls.resume")
@@ -199,7 +224,7 @@ export function DeviceControls({
           disabled={offline}
           onClick={() => send({ type: "power", mode: "restart" })}
         >
-          <RotateCcw className="size-4" />
+          <RotateCcw className="size-4" aria-hidden="true" />
           {t("dashboardControls.restart")}
         </Button>
         {isIdle ? (
@@ -211,7 +236,7 @@ export function DeviceControls({
               send({ type: "power", mode: "on" });
             }}
           >
-            <Power className="size-4" />
+            <Power className="size-4" aria-hidden="true" />
             {t("dashboardControls.powerOn")}
           </Button>
         ) : (
@@ -223,7 +248,7 @@ export function DeviceControls({
               send({ type: "power", mode: "off" });
             }}
           >
-            <Power className="size-4" />
+            <Power className="size-4" aria-hidden="true" />
             {t("dashboardControls.powerOff")}
           </Button>
         )}

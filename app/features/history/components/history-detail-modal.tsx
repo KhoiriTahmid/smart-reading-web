@@ -210,7 +210,7 @@ export function HistoryDetailModal({
                 {t(`history.status.${detail.status}`)}
               </Badge>
               {loading && (
-                <Loader2 className="text-mute size-4 animate-spin" />
+                <Loader2 className="text-mute size-4 animate-spin" aria-hidden="true" />
               )}
             </div>
             <p className="text-mute mt-1 font-mono text-xs">ID: {detail.id}</p>
@@ -221,12 +221,12 @@ export function HistoryDetailModal({
             aria-label={t("history.modal.close", { defaultValue: "Close" })}
             className="text-mute hover:bg-soft hover:text-ink grid size-8 shrink-0 place-items-center rounded-lg transition-colors"
           >
-            <X className="size-4" />
+            <X className="size-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
+        <div className="flex flex-col gap-5 overflow-y-auto overscroll-contain px-6 py-5">
           {/* Metadata Grid */}
           <div className="bg-soft grid grid-cols-2 gap-3 rounded-xl p-4 text-xs sm:grid-cols-3">
             <div>
@@ -328,6 +328,7 @@ export function HistoryDetailModal({
                   <Button
                     size="sm"
                     variant={isPlayingAll ? "accent" : "ghost"}
+                    aria-pressed={isPlayingAll}
                     onClick={handleTogglePlayAll}
                     className="h-7 gap-1 px-2.5 text-xs font-medium"
                     title={
@@ -338,12 +339,12 @@ export function HistoryDetailModal({
                   >
                     {isPlayingAll ? (
                       <>
-                        <Pause className="size-3.5" />
+                        <Pause className="size-3.5" aria-hidden="true" />
                         <span>{t("ocr.pauseAll", { defaultValue: "Pause All" })}</span>
                       </>
                     ) : (
                       <>
-                        <Play className="size-3.5" />
+                        <Play className="size-3.5" aria-hidden="true" />
                         <span>{t("ocr.playAll", { defaultValue: "Play All Pages" })}</span>
                       </>
                     )}
@@ -362,6 +363,10 @@ export function HistoryDetailModal({
                 ref={audioRef}
                 controls
                 src={currentAudio}
+                aria-label={t("history.audioFor", {
+                  title: detail.title,
+                  defaultValue: `Audio for ${detail.title}`,
+                })}
                 className="w-full"
                 onLoadedMetadata={(e) => {
                   e.currentTarget.defaultPlaybackRate = speed;
@@ -401,8 +406,9 @@ export function HistoryDetailModal({
                   disabled={selectedPage <= 1}
                   onClick={() => setSelectedPage((p) => Math.max(1, p - 1))}
                   title={t("ocr.prevPage", { defaultValue: "Previous Page" })}
+                  aria-label={t("ocr.prevPage", { defaultValue: "Previous Page" })}
                 >
-                  <ChevronLeft className="size-4" />
+                  <ChevronLeft className="size-4" aria-hidden="true" />
                 </Button>
                 <span className="px-2 font-medium">
                   {selectedPage} / {totalPages}
@@ -415,8 +421,9 @@ export function HistoryDetailModal({
                     setSelectedPage((p) => Math.min(totalPages, p + 1))
                   }
                   title={t("ocr.nextPage", { defaultValue: "Next Page" })}
+                  aria-label={t("ocr.nextPage", { defaultValue: "Next Page" })}
                 >
-                  <ChevronRight className="size-4" />
+                  <ChevronRight className="size-4" aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -432,9 +439,9 @@ export function HistoryDetailModal({
                 {currentText && (
                   <Button size="sm" variant="ghost" onClick={() => void copyText()}>
                     {copied ? (
-                      <Check className="size-3.5" />
+                      <Check className="size-3.5" aria-hidden="true" />
                     ) : (
-                      <Copy className="size-3.5" />
+                      <Copy className="size-3.5" aria-hidden="true" />
                     )}
                     {copied
                       ? t("history.modal.copied", { defaultValue: "Copied" })
@@ -472,7 +479,7 @@ export function HistoryDetailModal({
                     {isPdf
                       ? t("history.modal.openPdf", { defaultValue: "Open PDF" })
                       : t("history.modal.openFull", { defaultValue: "Open" })}
-                    <ExternalLink className="size-3" />
+                    <ExternalLink className="size-3" aria-hidden="true" />
                   </a>
                 )}
               </div>
@@ -486,7 +493,7 @@ export function HistoryDetailModal({
                       className="h-full w-full"
                     >
                       <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center">
-                        <FileText className="size-8 text-acc" />
+                        <FileText className="size-8 text-acc" aria-hidden="true" />
                         <p className="line-clamp-2 text-xs font-medium text-mute">
                           {detail.title || "PDF Document"}
                         </p>
@@ -496,7 +503,7 @@ export function HistoryDetailModal({
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 rounded-lg bg-acc px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90"
                         >
-                          <ExternalLink className="size-3" />
+                          <ExternalLink className="size-3" aria-hidden="true" />
                           {t("history.modal.openPdf", {
                             defaultValue: "Open PDF in New Tab",
                           })}
@@ -545,7 +552,7 @@ export function HistoryDetailModal({
                   setSent(true);
                 }}
               >
-                <Send className="size-3.5" />
+                <Send className="size-3.5" aria-hidden="true" />
                 {t("ocr.send", { defaultValue: "Send to Device" })}
               </Button>
             )}
@@ -558,7 +565,7 @@ export function HistoryDetailModal({
                   onClose();
                 }}
               >
-                <RotateCcw className="size-3.5" />
+                <RotateCcw className="size-3.5" aria-hidden="true" />
                 {t("ocr.retry", { defaultValue: "Retry" })}
               </Button>
             )}

@@ -9,7 +9,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge, type BadgeTone } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -93,6 +93,18 @@ export function HistoryTable({
   const [collectionInput, setCollectionInput] = useState("");
   const [visibilityInput, setVisibilityInput] =
     useState<ReadingVisibility>("PRIVATE");
+
+  useEffect(() => {
+    if (!mergeModalOpen && !collectionTarget) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (mergeModalOpen) setMergeModalOpen(false);
+        if (collectionTarget) setCollectionTarget(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mergeModalOpen, collectionTarget]);
 
   const fmt = useMemo(
     () =>
@@ -180,17 +192,19 @@ export function HistoryTable({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-3">
           <div className="relative w-full sm:w-72">
-            <Search className="text-mute pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+            <Search className="text-mute pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("history.search")}
+              aria-label={t("history.search")}
               className="pl-9"
             />
           </div>
           <div className="w-full sm:w-44">
             <Select
               value={status}
+              aria-label={t("history.allStatus")}
               onChange={(e) => setStatus(e.target.value as "all" | ReadStatus)}
             >
               <option value="all">{t("history.allStatus")}</option>
@@ -204,6 +218,9 @@ export function HistoryTable({
           <div className="w-full sm:w-44">
             <Select
               value={visibilityFilter}
+              aria-label={t("history.allVisibility", {
+                defaultValue: "Semua Visibilitas",
+              })}
               onChange={(e) =>
                 setVisibilityFilter(
                   e.target.value as "all" | ReadingVisibility,
@@ -227,6 +244,9 @@ export function HistoryTable({
             <div className="w-full sm:w-48">
               <Select
                 value={collectionFilter}
+                aria-label={t("history.allCollections", {
+                  defaultValue: "Semua Koleksi",
+                })}
                 onChange={(e) => setCollectionFilter(e.target.value)}
               >
                 <option value="all">
@@ -250,7 +270,7 @@ export function HistoryTable({
               {selectedIds.length} dipilih
             </span>
             <Button size="sm" variant="primary" onClick={handleOpenMerge}>
-              <Layers className="size-3.5" />
+              <Layers className="size-3.5" aria-hidden="true" />
               {t("history.mergeBtn", {
                 defaultValue: `Gabungkan (${selectedIds.length}) jadi 1 Buku`,
               })}
@@ -317,12 +337,12 @@ export function HistoryTable({
                       )}
                       {i.visibility === "PRIVATE" ? (
                         <Badge tone="warn">
-                          <Lock className="mr-1 inline size-3" />
+                          <Lock className="mr-1 inline size-3" aria-hidden="true" />
                           Pribadi
                         </Badge>
                       ) : (
                         <Badge tone="neutral">
-                          <Globe className="mr-1 inline size-3" />
+                          <Globe className="mr-1 inline size-3" aria-hidden="true" />
                           Publik
                         </Badge>
                       )}
@@ -337,9 +357,12 @@ export function HistoryTable({
                           title={t("history.viewImage", {
                             defaultValue: "View source image",
                           })}
+                          aria-label={t("history.viewImage", {
+                            defaultValue: "View source image",
+                          })}
                           className="text-mute hover:text-acc shrink-0"
                         >
-                          <ExternalLink className="size-3.5" />
+                          <ExternalLink className="size-3.5" aria-hidden="true" />
                         </a>
                       )}
                     </div>
@@ -366,6 +389,10 @@ export function HistoryTable({
                         controls
                         preload="none"
                         src={i.audioUrl}
+                        aria-label={t("history.audioFor", {
+                          title: i.title,
+                          defaultValue: `Audio for ${i.title}`,
+                        })}
                         className="h-8 w-48 max-w-full"
                       />
                     ) : i.durationMin !== undefined ? (
@@ -383,15 +410,16 @@ export function HistoryTable({
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="inline-flex items-center justify-end gap-1.5">
+                    <div className="inline-flex items-center justify-end gap-1">
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => setSelectedItem(i)}
                         title={t("history.detail", { defaultValue: "Detail" })}
+                        aria-label={`${t("history.detail", { defaultValue: "Detail" })} ${i.title}`}
+                        className="size-8 p-0"
                       >
-                        <Eye className="size-3.5" />
-                        {t("history.detail", { defaultValue: "Detail" })}
+                        <Eye className="size-4" aria-hidden="true" />
                       </Button>
                       {onUpdateCollection && (
                         <Button
@@ -405,8 +433,12 @@ export function HistoryTable({
                           title={t("history.collectionBtn", {
                             defaultValue: "Atur Koleksi & Visibilitas",
                           })}
+                          aria-label={t("history.collectionBtn", {
+                            defaultValue: "Atur Koleksi & Visibilitas",
+                          })}
+                          className="size-8 p-0"
                         >
-                          <FolderPlus className="size-3.5" />
+                          <FolderPlus className="size-4" aria-hidden="true" />
                         </Button>
                       )}
                       {onRetry && i.status === "failed" && (
@@ -415,15 +447,17 @@ export function HistoryTable({
                           variant="ghost"
                           onClick={() => onRetry(i.id)}
                           title={t("ocr.retry", { defaultValue: "Retry" })}
+                          aria-label={t("ocr.retry", { defaultValue: "Retry" })}
+                          className="size-8 p-0"
                         >
-                          <RotateCcw className="size-3.5" />
-                          {t("ocr.retry", { defaultValue: "Retry" })}
+                          <RotateCcw className="size-4" aria-hidden="true" />
                         </Button>
                       )}
                       {onDelete && (
                         <ConfirmButton
                           size="sm"
                           variant="ghost"
+                          iconOnly
                           label={t("history.delete", { defaultValue: "Delete" })}
                           confirmLabel={t("history.confirmDelete", {
                             defaultValue: "Confirm",
@@ -447,6 +481,7 @@ export function HistoryTable({
           onClick={() => setMergeModalOpen(false)}
           role="dialog"
           aria-modal="true"
+          aria-labelledby="merge-modal-title"
         >
           <div
             className="border-line bg-card flex w-full max-w-md flex-col gap-4 rounded-2xl border p-6 shadow-2xl"
@@ -454,7 +489,7 @@ export function HistoryTable({
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold">
+                <h3 id="merge-modal-title" className="text-base font-bold">
                   {t("history.mergeModal.title", {
                     defaultValue: "Gabungkan Bacaan Menjadi 1 Buku Multi-Halaman",
                   })}
@@ -469,9 +504,10 @@ export function HistoryTable({
               <button
                 type="button"
                 onClick={() => setMergeModalOpen(false)}
+                aria-label={t("history.modal.close", { defaultValue: "Close" })}
                 className="text-mute hover:bg-soft grid size-8 place-items-center rounded-lg"
               >
-                <X className="size-4" />
+                <X className="size-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -559,12 +595,13 @@ export function HistoryTable({
           onClick={() => setCollectionTarget(null)}
           role="dialog"
           aria-modal="true"
+          aria-labelledby="collection-modal-title"
         >
           <div
             className="border-line bg-card flex w-full max-w-sm flex-col gap-4 rounded-2xl border p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-sm font-bold">
+            <h3 id="collection-modal-title" className="text-sm font-bold">
               Atur Koleksi & Visibilitas untuk &ldquo;{collectionTarget.title}
               &rdquo;
             </h3>

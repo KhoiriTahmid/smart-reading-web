@@ -8,7 +8,7 @@ import type {
 import { cn } from "~/lib/cn";
 
 const control =
-  "w-full rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-mute focus:border-acc disabled:opacity-50";
+  "w-full rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink transition-[border-color,box-shadow,background-color] placeholder:text-mute focus-visible:border-acc focus-visible:ring-2 focus-visible:ring-acc/20 focus-visible:outline-none disabled:opacity-50";
 
 export function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
@@ -30,10 +30,20 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className="relative">
-      <select className={cn(control, "appearance-none pr-9", className)} {...props}>
+      <select
+        className={cn(
+          control,
+          "bg-card text-ink appearance-none pr-9 [&>option]:bg-card [&>option]:text-ink",
+          className,
+        )}
+        {...props}
+      >
         {children}
       </select>
-      <ChevronDown className="text-mute pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" />
+      <ChevronDown
+        aria-hidden="true"
+        className="text-mute pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
+      />
     </div>
   );
 }

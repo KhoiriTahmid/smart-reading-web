@@ -32,10 +32,10 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <div className="relative">
           <div className="flex items-center gap-3">
             <div className="grid size-10 place-items-center rounded-2xl bg-emerald-400 text-emerald-950">
-              <BookOpen className="size-5" />
+              <BookOpen className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-[15px] font-bold tracking-tight">
+              <p translate="no" className="text-[15px] font-bold tracking-tight">
                 {t("auth.brand.name")}
               </p>
               <p className="text-xs text-white/50">{t("auth.brand.tagline")}</p>
@@ -61,7 +61,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
                 className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/[0.035] p-3.5 backdrop-blur-sm xl:p-4"
               >
                 <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-emerald-300">
-                  <Icon className="size-[18px]" />
+                  <Icon className="size-[18px]" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold">

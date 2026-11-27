@@ -75,6 +75,15 @@ export function SessionConfigModal({
     }
   }, [recentHistories, readingHistoryId]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -147,7 +156,7 @@ export function SessionConfigModal({
         <div className="border-line flex items-start justify-between gap-3 border-b px-6 py-4">
           <div className="flex items-center gap-2.5">
             <div className="bg-acc/15 text-acc grid size-9 place-items-center rounded-xl">
-              <Sliders className="size-4" />
+              <Sliders className="size-4" aria-hidden="true" />
             </div>
             <div>
               <h2 id="session-modal-title" className="text-base font-bold">
@@ -166,18 +175,23 @@ export function SessionConfigModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-mute hover:bg-soft hover:text-ink grid size-8 place-items-center rounded-lg"
+            aria-label={t("history.modal.close", { defaultValue: "Tutup" })}
+            className="text-mute hover:bg-soft hover:text-ink grid size-8 place-items-center rounded-lg transition-colors"
           >
-            <X className="size-4" />
+            <X className="size-4" aria-hidden="true" />
           </button>
         </div>
 
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="flex flex-col gap-4 overflow-y-auto px-6 py-5"
+          className="flex flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-5"
         >
           {error && (
-            <div className="border-bad/30 bg-bad/10 text-bad rounded-xl border px-3.5 py-2.5 text-xs font-medium">
+            <div
+              role="alert"
+              aria-live="polite"
+              className="border-bad/30 bg-badbg text-bad rounded-xl border px-3.5 py-2.5 text-xs font-medium"
+            >
               {error}
             </div>
           )}
@@ -188,11 +202,14 @@ export function SessionConfigModal({
             })}
           >
             <div className="relative">
-              <QrCode className="text-mute pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+              <QrCode className="text-mute pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
               <Input
+                name="serialNumber"
+                autoComplete="off"
+                spellCheck={false}
                 value={serialNumber}
                 onChange={(e) => setSerialNumber(e.target.value)}
-                placeholder="SR-RPI4-001"
+                placeholder="SR-RPI4-001…"
                 className="pl-9 font-mono"
                 required
               />
@@ -235,7 +252,7 @@ export function SessionConfigModal({
           <div className="bg-soft rounded-xl p-3.5">
             <div className="mb-2 flex items-center justify-between text-xs">
               <span className="text-mute inline-flex items-center gap-1.5 font-semibold">
-                <Volume2 className="size-3.5" />
+                <Volume2 className="size-3.5" aria-hidden="true" />
                 {t("dashboard.sessionModal.volumeLabel", {
                   defaultValue: "Volume Speaker Alat",
                 })}
@@ -247,6 +264,10 @@ export function SessionConfigModal({
               min={0}
               max={100}
               value={volume}
+              aria-label={t("dashboard.sessionModal.volumeLabel", {
+                defaultValue: "Volume Speaker Alat",
+              })}
+              aria-valuetext={`${volume}%`}
               onChange={(e) => setVolume(Number(e.target.value))}
               className="accent-acc w-full cursor-pointer"
             />
@@ -261,6 +282,7 @@ export function SessionConfigModal({
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
                 type="button"
+                aria-pressed={visibility === "PRIVATE"}
                 onClick={() => setVisibility("PRIVATE")}
                 className={`flex items-start gap-2.5 rounded-xl border p-3 text-left text-xs transition-colors ${
                   visibility === "PRIVATE"
@@ -268,7 +290,7 @@ export function SessionConfigModal({
                     : "border-line bg-soft/60 hover:bg-soft"
                 }`}
               >
-                <Lock className="text-acc mt-0.5 size-4 shrink-0" />
+                <Lock className="text-acc mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-bold">
                     {t("dashboard.sessionModal.privateTitle", {
@@ -284,6 +306,7 @@ export function SessionConfigModal({
               </button>
               <button
                 type="button"
+                aria-pressed={visibility === "PUBLIC"}
                 onClick={() => setVisibility("PUBLIC")}
                 className={`flex items-start gap-2.5 rounded-xl border p-3 text-left text-xs transition-colors ${
                   visibility === "PUBLIC"
@@ -291,7 +314,7 @@ export function SessionConfigModal({
                     : "border-line bg-soft/60 hover:bg-soft"
                 }`}
               >
-                <Globe className="text-acc mt-0.5 size-4 shrink-0" />
+                <Globe className="text-acc mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-bold">
                     {t("dashboard.sessionModal.publicTitle", {

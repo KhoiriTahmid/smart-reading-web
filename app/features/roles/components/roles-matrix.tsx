@@ -115,7 +115,7 @@ export function RolesMatrix({
         className: "font-semibold",
         render: (r) => (
           <span className="inline-flex items-center gap-1.5">
-            {r.locked && <Lock className="size-3" />}
+            {r.locked && <Lock className="size-3" aria-hidden="true" />}
             {r.name}
           </span>
         ),
