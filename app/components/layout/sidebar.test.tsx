@@ -29,7 +29,7 @@ describe("Sidebar", () => {
     renderSidebar({ FULL_ACCESS: true });
     expect(navLabels()).toEqual([
       "Dashboard",
-      "OCR to Speech",
+      "Upload Document",
       "History Read",
       "Devices",
       "Users",
@@ -44,7 +44,7 @@ describe("Sidebar", () => {
       "READING_HISTORY.LIST": true,
       "USER.LIST": false,
     });
-    expect(navLabels()).toEqual(["Dashboard", "OCR to Speech", "History Read"]);
+    expect(navLabels()).toEqual(["Dashboard", "Upload Document", "History Read"]);
   });
 
   it("shows no links when the role has no permissions", () => {

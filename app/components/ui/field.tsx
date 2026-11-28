@@ -10,9 +10,17 @@ import { cn } from "~/lib/cn";
 const control =
   "w-full rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink transition-[border-color,box-shadow,background-color] placeholder:text-mute focus-visible:border-acc focus-visible:ring-2 focus-visible:ring-acc/20 focus-visible:outline-none disabled:opacity-50";
 
-export function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
+export function Field({
+  label,
+  children,
+  className,
+}: {
+  label: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <label className="flex flex-col gap-1.5">
+    <label className={cn("flex flex-col gap-1.5", className)}>
       <span className="text-mute text-xs font-medium">{label}</span>
       {children}
     </label>

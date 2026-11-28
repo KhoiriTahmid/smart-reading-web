@@ -25,7 +25,9 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { useLanguage } from "~/hooks/use-language";
+import { isAdminUser } from "~/lib/permissions";
 import type { MergeHistoryInput } from "~/services/history.service";
+import type { AuthUser } from "~/types/auth";
 import type {
   ReadingHistory,
   ReadingVisibility,
@@ -50,6 +52,7 @@ const cols = [
 
 interface HistoryTableProps {
   items: ReadingHistory[];
+  currentUser?: AuthUser;
   onRetry?: (id: string) => void;
   onDelete?: (id: string) => void;
   onMerge?: (input: MergeHistoryInput) => Promise<void>;
@@ -62,6 +65,7 @@ interface HistoryTableProps {
 
 export function HistoryTable({
   items,
+  currentUser,
   onRetry,
   onDelete,
   onMerge,
@@ -69,6 +73,14 @@ export function HistoryTable({
 }: HistoryTableProps) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
+  const isAdmin = isAdminUser(currentUser);
+  const canManageItem = (item: ReadingHistory) => {
+    if (!currentUser) return true;
+    if (isAdmin) return true;
+    return Boolean(
+      item.createdByUserId && item.createdByUserId === currentUser.userId,
+    );
+  };
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | ReadStatus>("all");
   const [visibilityFilter, setVisibilityFilter] = useState<
@@ -421,7 +433,7 @@ export function HistoryTable({
                       >
                         <Eye className="size-4" aria-hidden="true" />
                       </Button>
-                      {onUpdateCollection && (
+                      {onUpdateCollection && canManageItem(i) && (
                         <Button
                           size="sm"
                           variant="ghost"
@@ -453,7 +465,7 @@ export function HistoryTable({
                           <RotateCcw className="size-4" aria-hidden="true" />
                         </Button>
                       )}
-                      {onDelete && (
+                      {onDelete && canManageItem(i) && (
                         <ConfirmButton
                           size="sm"
                           variant="ghost"

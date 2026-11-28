@@ -82,7 +82,7 @@ describe("Frontend Integration - Reading Workflows", () => {
 
     const userLinks = screen.getAllByRole("link").map((a) => a.getAttribute("title"));
     expect(userLinks).toContain("Dashboard");
-    expect(userLinks).toContain("OCR to Speech");
+    expect(userLinks).toContain("Upload Document");
     expect(userLinks).toContain("History Read");
     expect(userLinks).not.toContain("Users");
     expect(userLinks).not.toContain("Roles");

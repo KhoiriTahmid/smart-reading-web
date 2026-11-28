@@ -46,6 +46,7 @@ export interface ReadingHistory {
   title: string;
   collectionName?: string | null;
   visibility?: ReadingVisibility;
+  createdByUserId?: string | null;
   createdByDeviceId?: string | null;
   deviceSerial?: string | null;
   reader: string;
@@ -106,6 +107,7 @@ export interface ReadingHistoryResponse {
   name: string | null;
   collectionName?: string | null;
   visibility?: ReadingVisibility;
+  createdByUserId?: string | null;
   createdByDeviceId?: string | null;
   extractedText: string | null;
   audioUrl: string | null;

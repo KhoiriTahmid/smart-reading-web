@@ -21,7 +21,8 @@ describe("normalizePathname", () => {
   it.each([
     ["", "/"],
     ["/", "/"],
-    ["/dashboard", "/"],
+    ["/dashboard", "/dashboard"],
+    ["/dashboard/", "/dashboard"],
     ["/history/", "/history"],
     ["/users", "/users"],
   ])("%s -> %s", (input, expected) => {
@@ -31,12 +32,13 @@ describe("normalizePathname", () => {
 
 describe("isKnownAppRoute", () => {
   it("recognises app pages", () => {
-    for (const path of ["/", "/ocr-tts", "/history", "/users", "/roles"]) {
+    for (const path of ["/dashboard", "/ocr-tts", "/history", "/devices", "/users", "/roles"]) {
       expect(isKnownAppRoute(path)).toBe(true);
     }
   });
 
   it("rejects unknown paths", () => {
+    expect(isKnownAppRoute("/")).toBe(false);
     expect(isKnownAppRoute("/nope")).toBe(false);
     expect(isKnownAppRoute("/users/123")).toBe(false);
   });
@@ -69,7 +71,6 @@ describe("canAccessRoute", () => {
   });
 
   it("allows pages the role grants", () => {
-    expect(canAccessRoute(regularUser, "/")).toBe(true);
     expect(canAccessRoute(regularUser, "/dashboard")).toBe(true);
     expect(canAccessRoute(regularUser, "/ocr-tts")).toBe(true);
     expect(canAccessRoute(regularUser, "/history")).toBe(true);
@@ -95,7 +96,7 @@ describe("canAccessRoute", () => {
 
 describe("getFirstAccessibleRoute", () => {
   it("prefers the dashboard", () => {
-    expect(getFirstAccessibleRoute(userWith({ FULL_ACCESS: true }))).toBe("/");
+    expect(getFirstAccessibleRoute(userWith({ FULL_ACCESS: true }))).toBe("/dashboard");
   });
 
   it("falls through to the first permitted page in nav order", () => {

@@ -2,10 +2,14 @@
   "nav": {
     "dashboard": "Dasbor",
     "history": "Riwayat Membaca",
-    "ocrTts": "Unggah File",
+    "ocrTts": "Unggah Dokumen",
     "devices": "Perangkat",
     "users": "Pengguna",
-    "roles": "Peran"
+    "roles": "Peran",
+    "groups": {
+      "workspace": "Ruang Kerja",
+      "management": "Manajemen"
+    }
   },
   "dashboard": "Dasbor",
   "history": {
@@ -51,7 +55,7 @@
       "noPdf": "Tidak ada pratinjau PDF"
     }
   },
-  "ocrTts": "Upload File",
+  "ocrTts": "Unggah Dokumen",
   "users": {
     "add": "Tambah Pengguna Baru",
     "name": "Nama",
@@ -116,8 +120,8 @@
       "subtitle": "Lacak sesi membaca Anda"
     },
     "ocrTts": {
-      "title": "Unggah File",
-      "subtitle": "Ubah gambar menjadi audio"
+      "title": "Unggah Dokumen",
+      "subtitle": "Unggah PDF atau gambar untuk ekstraksi teks dan audio"
     },
     "devices": {
       "title": "Manajemen Perangkat",
@@ -273,24 +277,24 @@
       "tagline": "Pendamping membaca IoT"
     },
     "hero": {
-      "eyebrow": "Pendamping membaca pintar",
-      "title": "Baca lebih cerdas. Dengarkan di mana saja.",
-      "description": "Ubah halaman tercetak menjadi suara alami dan selaraskan setiap sesi membaca dengan perangkat Smart Reading Anda.",
+      "eyebrow": "Smart Reading",
+      "title": "Satu akun untuk perangkat dan studio web.",
+      "description": "Kendalikan pemindai buku Smart Reading secara real-time, atau unggah langsung file PDF dan gambar dari browser untuk didengarkan.",
       "features": {
-        "ocr": {
-          "title": "Pindai & dengarkan",
-          "description": "Ambil gambar halaman dan ubah menjadi suara dalam hitungan detik."
-        },
         "device": {
-          "title": "Dirancang untuk perangkat Anda",
-          "description": "Atur volume, kecepatan, dan pemutaran dari satu dasbor."
+          "title": "Kendali perangkat",
+          "description": "Pindai halaman, atur kecepatan 0.75x-1.5x, dan balik halaman otomatis."
+        },
+        "ocr": {
+          "title": "Unggah langsung di web",
+          "description": "Konversi PDF dan gambar ke suara neural tanpa perangkat keras."
         },
         "history": {
-          "title": "Semua sesi tersinkron",
-          "description": "Lanjutkan bacaan tepat di mana Anda berhenti, di perangkat mana pun."
+          "title": "Riwayat tersimpan",
+          "description": "Akses ulang teks hasil OCR, PDF, dan audio kapan saja."
         }
       },
-      "footer": "© {{year}} Smart Reading. Hak cipta dilindungi."
+      "footer": "Smart Reading · {{year}}"
     },
     "googleContinue": "Lanjutkan dengan Google",
     "googleSignup": "Daftar dengan Google",
@@ -366,5 +370,253 @@
       "emailRequired": "Silakan masukkan alamat email Anda.",
       "generic": "Terjadi kesalahan. Silakan coba lagi."
     }
+  },
+  "landing": {
+    "skipToContent": "Langsung ke konten utama",
+    "nav": {
+      "why": "Latar Belakang",
+      "system": "Sistem",
+      "results": "Hasil Uji",
+      "about": "Tentang Kami",
+      "signIn": "Masuk",
+      "getStarted": "Mulai",
+      "openDashboard": "Buka Dasbor"
+    },
+    "hero": {
+      "colophonLeft": "Smart Reading · Platform Membaca Asistif",
+      "colophonRight": "IoT · OCR · Neural TTS · Aksesibilitas 100",
+      "title": "Buku cetak, dibacakan secara mandiri.",
+      "subtitle": "Smart Reading memadukan pemindai buku otomatis berbasis Raspberry Pi dengan platform web cloud untuk memindai buku fisik secara mandiri atau langsung mengunggah dokumen PDF & gambar di browser tanpa perangkat.",
+      "primaryCta": "Mulai di Aplikasi Web",
+      "secondaryCta": "Masuk",
+      "dashboardCta": "Buka Dasbor",
+      "spread": {
+        "leftLabel": "01 · Perangkat Smart Reading",
+        "leftTag": "Raspberry Pi 4B · Dual Kamera",
+        "deviceImageAlt": "Prototipe perangkat Smart Reading Device berbasis Linear Book Scanner dengan dudukan buku, rel pembalik halaman otomatis, dan panel tombol kontrol fisik",
+        "deviceCaption": "Dudukan buku otomatis dengan dual kamera, pencahayaan adaptif Mini LED, dan pembalik halaman vakum Coanda.",
+        "hwSpecs": "Mini LED · Vakum Coanda · HC-SR04",
+        "hwBadge": "Pemindaian Otomatis",
+        "rightLabel": "02 · Alur OCR & TTS Perangkat",
+        "rightTag": "Kendali WebSocket",
+        "deviceFlowTitle": "Pindai buku fisik, dengarkan otomatis.",
+        "deviceFlowDesc": "Letakkan buku pada dudukan perangkat lalu mulai sesi dari dasbor web agar pemotretan, OCR, suara neural, dan balik halaman berjalan otomatis.",
+        "deviceSteps": {
+          "s1Title": "Pindai & Balik Halaman Otomatis",
+          "s1Desc": "Dual kamera memotret halaman kiri & kanan dengan cahaya Mini LED adaptif, lalu vakum Coanda membalik lembar berikutnya.",
+          "s2Title": "Ekstraksi OCR & Suara Neural Cloud",
+          "s2Desc": "Citra halaman diproses di server cloud untuk ekstraksi teks OCR dan sintesis suara neural Bahasa Indonesia atau Inggris.",
+          "s3Title": "Putar di Speaker Perangkat & Web",
+          "s3Desc": "Audio diputar otomatis lewat speaker perangkat dengan kontrol kecepatan (0.75×–1.5×) dan tersimpan (teks, PDF, audio) di Riwayat."
+        },
+        "deviceFlowMeta": "WebSocket · Speaker & Web",
+        "deviceFlowCta": "Buka Dasbor Perangkat"
+      },
+      "directUpload": {
+        "label": "03 · Unggah Langsung di Web",
+        "tag": "Tanpa Perangkat",
+        "title": "Punya PDF atau foto halaman buku? Unggah langsung di web.",
+        "desc": "Tidak perlu menghubungkan perangkat keras. Cukup unggah dokumen dari laptop atau ponsel untuk ekstraksi teks OCR dan suara neural instan.",
+        "steps": {
+          "s1Title": "Unggah PDF & Gambar (PNG, JPG)",
+          "s1Desc": "Mendukung halaman buku tunggal maupun dokumen PDF multi-halaman langsung dari browser.",
+          "s2Title": "Ekstraksi OCR & Suara Neural ID/EN",
+          "s2Desc": "Pilih bahasa otomatis, Indonesia, atau Inggris dengan pilihan suara wanita atau pria.",
+          "s3Title": "Putar Ulang & Atur Visibilitas",
+          "s3Desc": "Dengarkan audio langsung di web, simpan ke Riwayat Bacaan, dan atur akses Pribadi atau Publik."
+        },
+        "formatsLabel": "PDF · PNG · JPG",
+        "cta": "Coba Unggah Dokumen"
+      }
+    },
+    "why": {
+      "label": "Latar Belakang",
+      "title": "Mengapa Smart Reading dibuat.",
+      "stat": "2,2 M",
+      "statCaption": "orang di dunia mengalami gangguan penglihatan hingga tunanetra (Manirajee et al., 2024).",
+      "points": {
+        "p1": {
+          "title": "Braille & audiobook masih terbatas",
+          "desc": "Biaya cetak tinggi, ukuran tebal, dan kendala hak cipta membuat sebagian besar buku cetak belum tersedia."
+        },
+        "p2": {
+          "title": "Alat mahal & aplikasi masih manual",
+          "desc": "Perangkat komersial kurang terjangkau, sementara aplikasi ponsel tetap butuh atur kamera, cahaya, dan balik halaman manual."
+        },
+        "p3": {
+          "title": "Masih bergantung pada bantuan orang lain",
+          "desc": "Wawancara di UIN Jakarta menunjukkan banyak modul cetak masih harus dibacakan oleh orang lain."
+        }
+      }
+    },
+    "system": {
+      "label": "Arsitektur Sistem",
+      "title": "Empat kemampuan yang bekerja terpadu.",
+      "hardware": {
+        "tag": "01 · Perangkat Keras & Otomasi",
+        "title": "Pemindaian buku tanpa sentuh",
+        "desc": "Raspberry Pi 4 Model B dengan dua kamera, pencahayaan adaptif Mini LED, serta pembalik halaman otomatis Linear Book Scanner berbasis blower vakum Efek Coanda, motor DC gearbox, limit switch, dan sensor ultrasonik HC-SR04.",
+        "chips": ["Raspberry Pi 4B", "Dual Kamera", "Pembalik Vakum Coanda", "Mini LED Adaptif"]
+      },
+      "pipeline": {
+        "tag": "02 · Visi Komputer & Suara Neural",
+        "title": "OCR presisi ke suara yang alami",
+        "desc": "Prapemrosesan citra (CLAHE, Adaptive Gaussian Thresholding, pemotongan tulang buku) masuk ke OCR berfilter confidence ≥60 dan sintesis suara neural Microsoft Edge-TTS.",
+        "chips": ["CLAHE + Thresholding", "Filter Confidence ≥ 60", "Edge-TTS Neural", "Suara ID & EN"]
+      },
+      "cloud": {
+        "tag": "03 · Cloud IoT & Kendali Perangkat",
+        "title": "Kendali perangkat dari browser mana saja",
+        "desc": "Hubungkan perangkat Smart Reading via WebSocket untuk memulai pemindaian, mengatur putar/jeda, kecepatan (0.75x–1.5x), volume speaker, dan pembalik halaman secara real-time.",
+        "chips": ["Kendali WebSocket", "Kecepatan 0.75x–1.5x", "Sinkronisasi Real-Time", "Ramah Screen Reader"]
+      },
+      "directUpload": {
+        "tag": "04 · Studio Dokumen Web (Tanpa Perangkat)",
+        "title": "Unggah dokumen langsung di web",
+        "desc": "Tidak sedang bersama perangkat? Unggah langsung berkas PDF multi-halaman atau foto halaman buku (PNG/JPG) melalui halaman web untuk konversi OCR & audio instan, lengkap dengan pilihan bahasa, suara, visibilitas Pribadi/Publik, dan riwayat audio tersimpan.",
+        "chips": ["Unggah PDF & Gambar", "Tanpa Perangkat Keras", "Visibilitas Pribadi / Publik", "Riwayat Audio Cloud"]
+      }
+    },
+    "results": {
+      "label": "Validasi V-Model",
+      "title": "Teruji secara menyeluruh.",
+      "items": {
+        "flip": {
+          "value": "93,33%",
+          "label": "Pembalik Halaman",
+          "note": "14 dari 15 uji · Vakum Coanda"
+        },
+        "tests": {
+          "value": "303/303",
+          "label": "Pengujian V-Model",
+          "note": "Lulus 100% unit & integrasi"
+        },
+        "a11y": {
+          "value": "100",
+          "label": "Aksesibilitas",
+          "note": "Skor Lighthouse · screen reader"
+        },
+        "sus": {
+          "value": "75",
+          "label": "Skor SUS (Good)",
+          "note": "CER 15,74% · WER 21,75%"
+        }
+      }
+    },
+    "cta": {
+      "title": "Coba platform web Smart Reading.",
+      "subtitle": "Unggah halaman buku atau PDF untuk OCR-to-Speech instan, atau hubungkan perangkat Smart Reading Anda.",
+      "primary": "Buat akun",
+      "secondary": "Masuk",
+      "dashboard": "Buka Dasbor"
+    },
+    "footer": {
+      "title": "Smart Reading Device",
+      "credit": "Platform Membaca Asistif IoT, OCR & Neural TTS · {{year}}"
+    }
+  },
+  "about": {
+    "skipToContent": "Langsung ke konten utama",
+    "nav": {
+      "home": "Beranda",
+      "about": "Tentang Kami"
+    },
+    "hero": {
+      "eyebrow": "Tentang Smart Reading",
+      "title": "Membangun akses literasi mandiri untuk semua.",
+      "subtitle": "Smart Reading dikembangkan untuk menjembatani kesenjangan akses buku cetak dan dokumen digital bagi penyandang tunanetra melalui perpaduan perangkat asistif otomatis, OCR presisi, dan suara neural yang alami."
+    },
+    "mission": {
+      "label": "Cerita & Misi",
+      "title": "Berawal dari skripsi, tumbuh menjadi platform literasi mandiri.",
+      "p1": "Smart Reading bermula dari tugas akhir (skripsi) Muhamad Khoiri Tahmid yang mengangkat tantangan akses buku cetak bagi penyandang tunanetra, di mana buku braille dan audiobook masih terbatas, sementara alat baca komersial masih mahal.",
+      "p2": "Dari prototipe awal tersebut, sistem ini berkembang menjadi platform terpadu: perangkat pemindai buku otomatis berbasis Raspberry Pi yang mampu memotret dan membalik halaman secara mandiri, dipadukan dengan platform web cloud yang ramah screen reader serta fitur unggah dokumen PDF dan gambar langsung dari browser tanpa perangkat keras."
+    },
+    "values": {
+      "label": "Prinsip Kami",
+      "title": "Dirancang dengan fokus pada kemandirian.",
+      "items": {
+        "v1": {
+          "title": "Aksesibilitas Utama",
+          "desc": "Setiap antarmuka web dirancang ramah pembaca layar (screen reader) dan navigasi keyboard penuh, mencapai skor Aksesibilitas Lighthouse 100."
+        },
+        "v2": {
+          "title": "Fleksibel: Perangkat & Web",
+          "desc": "Gunakan bersama perangkat pemindai otomatis untuk buku cetak fisik, atau unggah langsung file PDF dan gambar di browser kapan saja."
+        },
+        "v3": {
+          "title": "Teruji Menyeluruh",
+          "desc": "Dikembangkan dengan metode V-Model Validation yang mencakup otomasi pembalik halaman, akurasi OCR-TTS, dan pengujian kegunaan (SUS)."
+        }
+      }
+    },
+    "ecosystem": {
+      "label": "Ekosistem Kami",
+      "title": "Satu platform untuk perangkat keras dan studio web.",
+      "desc": "Smart Reading menghubungkan perangkat Linear Book Scanner dengan layanan cloud OCR dan sintesis suara neural Microsoft Edge-TTS agar pengguna dapat mendengar, mengatur kecepatan, dan menyimpan seluruh riwayat bacaan dalam format teks, PDF, dan audio.",
+      "highlights": [
+        "Raspberry Pi 4B dengan dual kamera, pencahayaan adaptif Mini LED, dan pembalik halaman vakum Coanda",
+        "Pipeline prapemrosesan citra, OCR Bahasa Indonesia & Inggris, serta suara neural pria & wanita",
+        "Kontrol perangkat real-time via WebSocket dan fitur unggah dokumen langsung (PDF, PNG, JPG) tanpa perangkat"
+      ]
+    },
+    "team": {
+      "label": "Tim & Pembimbing",
+      "title": "Orang-orang di balik Smart Reading.",
+      "desc": "Berawal dari proyek skripsi yang dibimbing para dosen dan terus dikembangkan menjadi ekosistem IoT, OCR-TTS, dan aplikasi web yang utuh.",
+      "lecturersLabel": "Dosen Pembimbing & Kontributor Riset",
+      "informantLabel": "Informan Tunanetra & Narasumber Kebutuhan Pengguna",
+      "developerLabel": "Pengembang",
+      "members": {
+        "nenny": {
+          "name": "Dr. Nenny Anggraini, S.Kom., M.T.",
+          "role": "Dosen Pembimbing I & Koordinator Riset"
+        },
+        "nashrul": {
+          "name": "Ir. Nashrul Hakiem, S.Si., M.T., Ph.D.",
+          "role": "Dosen Pembimbing II"
+        },
+        "luh": {
+          "name": "Luh Kesuma Wardhani, M.T.",
+          "role": "Dosen & Kontributor Riset"
+        },
+        "rayhan": {
+          "name": "Rayhan Naufaldi Hidayat, S.H., M.H.",
+          "role": "Informan Tunanetra · Dosen Fakultas Syariah dan Hukum",
+          "note": "Memberikan wawasan langsung mengenai kendala akses buku cetak serta kebutuhan fungsional pengguna tunanetra."
+        },
+        "khoiri": {
+          "name": "Muhamad Khoiri Tahmid",
+          "role": "Developer · Hardware IoT, Backend, OCR-TTS & Web"
+        }
+      }
+    },
+    "contact": {
+      "label": "Kontak & Repositori",
+      "title": "Hubungi pengembang atau jelajahi kode sumber.",
+      "desc": "Punya pertanyaan, masukan, atau ingin berkolaborasi dalam pengembangan teknologi asistif ini? Hubungi lewat email atau lihat repositori GitHub kami.",
+      "emailLabel": "Email Pengembang",
+      "emailAction": "Kirim Email",
+      "reposLabel": "Repositori GitHub",
+      "repos": {
+        "web": "Antarmuka web React Router, dasbor perangkat, & studio unggah dokumen",
+        "be": "API backend, manajemen sesi, autentikasi, & server WebSocket",
+        "ocrTts": "Layanan prapemrosesan citra, ekstraksi OCR, & sintesis suara neural",
+        "device": "Skrip kontrol Raspberry Pi 4B, dual kamera, & pembalik halaman otomatis"
+      }
+    },
+    "cta": {
+      "title": "Siap mencoba Smart Reading?",
+      "subtitle": "Mulai unggah dokumen PDF atau gambar langsung di web, atau hubungkan perangkat Smart Reading Anda.",
+      "primary": "Mulai di Aplikasi Web",
+      "dashboard": "Buka Dasbor",
+      "backHome": "Kembali ke Beranda"
+    }
+  },
+  "dashboardSkeleton": {
+    "pairedTitle": "Belum ada sesi membaca yang aktif",
+    "unpairedTitle": "Hubungkan sesi perangkat untuk membuka ruang baca",
+    "pairedDesc": "Mulai sesi membaca untuk memuat pratinjau OCR, kontrol perangkat, dan telemetri real-time.",
+    "unpairedDesc": "Bagian bacaan, kontrol perangkat, dan telemetri akan aktif otomatis setelah sesi perangkat terhubung."
   }
 }

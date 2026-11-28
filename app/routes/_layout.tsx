@@ -50,12 +50,12 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const normalized = normalizePathname(pathname);
   const firstAccessible = getFirstAccessibleRoute(user);
 
-  // If the user lands on "/" without Dashboard permission, send them to their first permitted page
+  // If the user lands on "/dashboard" without Dashboard permission, send them to their first permitted page
   if (
-    normalized === "/" &&
-    !canAccessRoute(user, "/") &&
+    normalized === "/dashboard" &&
+    !canAccessRoute(user, "/dashboard") &&
     firstAccessible &&
-    firstAccessible !== "/"
+    firstAccessible !== "/dashboard"
   ) {
     return <Navigate to={firstAccessible} replace />;
   }

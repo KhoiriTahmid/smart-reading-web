@@ -1,7 +1,7 @@
 import type { AuthUser } from "~/types/auth";
 
 export const NAV_ROUTE_PERMISSIONS: Record<string, readonly string[]> = {
-  "/": ["DASHBOARD"],
+  "/dashboard": ["DASHBOARD"],
   "/ocr-tts": [
     "OCR.LIST",
     "OCR.CREATE",
@@ -43,7 +43,7 @@ export const NAV_ROUTE_PERMISSIONS: Record<string, readonly string[]> = {
 };
 
 export const ORDERED_NAV_ROUTES = [
-  "/",
+  "/dashboard",
   "/ocr-tts",
   "/history",
   "/devices",
@@ -52,7 +52,7 @@ export const ORDERED_NAV_ROUTES = [
 ] as const;
 
 export function normalizePathname(pathname: string): string {
-  if (!pathname || pathname === "/" || pathname === "/dashboard") return "/";
+  if (!pathname || pathname === "/") return "/";
   return pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
 }
 
@@ -61,6 +61,14 @@ export function isKnownAppRoute(pathname: string): boolean {
   return Object.prototype.hasOwnProperty.call(
     NAV_ROUTE_PERMISSIONS,
     normalized,
+  );
+}
+
+export function isAdminUser(user: AuthUser | null | undefined): boolean {
+  const perms = user?.role?.permissions;
+  if (!perms) return false;
+  return Boolean(
+    perms["FULL_ACCESS"] || perms["USER.LIST"] || perms["ROLE.LIST"],
   );
 }
 

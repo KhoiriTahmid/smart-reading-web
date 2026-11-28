@@ -18,6 +18,7 @@ import { Link, useSearchParams } from "react-router";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardHeader } from "~/components/ui/card";
+import { DashboardSessionSkeleton } from "~/features/dashboard/components/dashboard-session-skeleton";
 import { DeviceControls } from "~/features/dashboard/components/device-controls";
 import { SessionConfigModal } from "~/features/dashboard/components/session-modal";
 import { StatusCards } from "~/features/dashboard/components/status-cards";
@@ -102,12 +103,19 @@ export default function DashboardRoute() {
     qrSerial,
   ]);
 
-  const loadData = useCallback(async () => {
-    const [nextSummary, nextHistories] = await Promise.all([
-      getDashboardSummary(),
-      getHistory({ source: "device" }).catch(() => [] as ReadingHistory[]),
-    ]);
+  const hasActiveDeviceSession = Boolean(
+    pairedSerial && (activeHistoryId || sessionMode),
+  );
+
+  const loadSummary = useCallback(async () => {
+    const nextSummary = await getDashboardSummary();
     setSummary(nextSummary);
+  }, []);
+
+  const loadHistories = useCallback(async () => {
+    const nextHistories = await getHistory({ source: "device" }).catch(
+      () => [] as ReadingHistory[],
+    );
     setHistories(
       nextHistories.filter(
         (h) => Boolean(h.createdByDeviceId || h.deviceSerial),
@@ -116,17 +124,33 @@ export default function DashboardRoute() {
   }, []);
 
   useEffect(() => {
-    void loadData();
-    const id = setInterval(() => void loadData(), POLL_MS);
+    void loadSummary();
+    if (hasActiveDeviceSession) {
+      void loadHistories();
+    }
+    const id = setInterval(() => {
+      void loadSummary();
+      if (hasActiveDeviceSession) {
+        void loadHistories();
+      }
+    }, POLL_MS);
     return () => clearInterval(id);
-  }, [loadData]);
+  }, [hasActiveDeviceSession, loadSummary, loadHistories]);
+
+  // Load device histories on demand only when the user opens the session config modal
+  useEffect(() => {
+    if (sessionModalOpen && histories.length === 0) {
+      void loadHistories();
+    }
+  }, [sessionModalOpen, histories.length, loadHistories]);
 
   // Immediately refresh reading histories when the physical device updates its page or mode
   useEffect(() => {
-    if (d.status === "open") {
-      void loadData();
+    if (hasActiveDeviceSession && d.status === "open") {
+      void loadSummary();
+      void loadHistories();
     }
-  }, [d.status, d.mode, d.page, loadData]);
+  }, [hasActiveDeviceSession, d.status, d.mode, d.page, loadSummary, loadHistories]);
 
   // Recent books on dashboard: strictly limited to top 4 items
   const recentBooks = useMemo(() => histories.slice(0, 4), [histories]);
@@ -204,13 +228,16 @@ export default function DashboardRoute() {
       searchParams.delete("serial");
       setSearchParams(searchParams, { replace: true });
     }
-    void loadData();
+    void loadSummary();
+    void loadHistories();
   };
 
   const handleEndSession = async () => {
     await endDeviceSession(pairedSerial || undefined).catch(() => {});
     setActiveHistoryId(null);
     setSessionMode(null);
+    setSelectedHistoryId(null);
+    setHistories([]);
   };
 
   const handleUnpair = async () => {
@@ -218,6 +245,8 @@ export default function DashboardRoute() {
     setPairedSerial("");
     setActiveHistoryId(null);
     setSessionMode(null);
+    setSelectedHistoryId(null);
+    setHistories([]);
     resetDeviceStore();
   };
 
@@ -337,8 +366,15 @@ export default function DashboardRoute() {
         queueTasks={summary.queueTasks}
       />
 
-      {/* Main User Reading Workspace: Now Reading (Multi-Page) + Recent Books */}
-      <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+      {!hasActiveDeviceSession ? (
+        <DashboardSessionSkeleton
+          pairedSerial={pairedSerial}
+          onStartSession={() => setSessionModalOpen(true)}
+        />
+      ) : (
+        <>
+          {/* Main User Reading Workspace: Now Reading (Multi-Page) + Recent Books */}
+          <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
         {/* Now Reading Card */}
         <Card className="flex flex-col gap-4">
           <CardHeader
@@ -698,6 +734,8 @@ export default function DashboardRoute() {
         <WpmChart data={d.chart} avg={d.avgWpm} />
         <SystemHealth data={d.chart} latest={d.latest} />
       </div>
+        </>
+      )}
 
       {/* Pre-Session Configuration Modal */}
       <SessionConfigModal

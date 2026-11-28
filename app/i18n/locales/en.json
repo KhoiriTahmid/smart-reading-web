@@ -2,10 +2,14 @@
   "nav": {
     "dashboard": "Dashboard",
     "history": "History Read",
-    "ocrTts": "OCR to Speech",
+    "ocrTts": "Upload Document",
     "devices": "Devices",
     "users": "Users",
-    "roles": "Roles"
+    "roles": "Roles",
+    "groups": {
+      "workspace": "Workspace",
+      "management": "Management"
+    }
   },
   "dashboard": "Dashboard",
   "history": {
@@ -51,7 +55,7 @@
       "noPdf": "No PDF preview"
     }
   },
-  "ocrTts": "OCR to Speech",
+  "ocrTts": "Upload Document",
   "users": {
     "add": "Add New User",
     "name": "Name",
@@ -116,8 +120,8 @@
       "subtitle": "Track your reading sessions"
     },
     "ocrTts": {
-      "title": "OCR to Speech",
-      "subtitle": "Convert images to audio"
+      "title": "Upload Document",
+      "subtitle": "Upload a PDF or image to extract text and listen"
     },
     "devices": {
       "title": "Device Management",
@@ -273,24 +277,24 @@
       "tagline": "IoT reading companion"
     },
     "hero": {
-      "eyebrow": "Smart reading companion",
-      "title": "Read smarter. Listen anywhere.",
-      "description": "Turn printed pages into natural speech and keep every reading session in sync with your smart reading device.",
+      "eyebrow": "Smart Reading",
+      "title": "One account for your device and web studio.",
+      "description": "Control your Smart Reading scanner in real time, or upload PDF and image documents directly in your browser to listen.",
       "features": {
-        "ocr": {
-          "title": "Scan & listen",
-          "description": "Capture a page and convert it to speech in seconds."
-        },
         "device": {
-          "title": "Made for your device",
-          "description": "Control volume, speed, and playback from one dashboard."
+          "title": "Device control",
+          "description": "Scan pages, adjust 0.75x-1.5x speed, and turn pages automatically."
+        },
+        "ocr": {
+          "title": "Direct web upload",
+          "description": "Convert PDFs and page photos to neural speech without hardware."
         },
         "history": {
-          "title": "Every session synced",
-          "description": "Pick up right where you left off, on any device."
+          "title": "Saved reading history",
+          "description": "Revisit extracted OCR text, PDFs, and audio anytime."
         }
       },
-      "footer": "© {{year}} Smart Reading. All rights reserved."
+      "footer": "Smart Reading · {{year}}"
     },
     "googleContinue": "Continue with Google",
     "googleSignup": "Sign up with Google",
@@ -366,5 +370,253 @@
       "emailRequired": "Please enter your email address.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "landing": {
+    "skipToContent": "Skip to main content",
+    "nav": {
+      "why": "Why",
+      "system": "System",
+      "results": "Results",
+      "about": "About Us",
+      "signIn": "Sign in",
+      "getStarted": "Get started",
+      "openDashboard": "Open Dashboard"
+    },
+    "hero": {
+      "colophonLeft": "Smart Reading · Assistive Reading Platform",
+      "colophonRight": "IoT · OCR · Neural TTS · Accessibility 100",
+      "title": "Printed books, read aloud, independently.",
+      "subtitle": "Smart Reading pairs an automated Raspberry Pi book scanner with a cloud web studio. Scan physical books hands-free or upload PDF & image documents directly in your browser without hardware.",
+      "primaryCta": "Start using web app",
+      "secondaryCta": "Sign in",
+      "dashboardCta": "Open Dashboard",
+      "spread": {
+        "leftLabel": "01 · Smart Reading Device",
+        "leftTag": "Raspberry Pi 4B · Dual Cam",
+        "deviceImageAlt": "Smart Reading Device Linear Book Scanner prototype featuring an angled book cradle, automated page-turning rail, and physical control buttons",
+        "deviceCaption": "Hands-free book cradle with dual cameras, adaptive Mini LED lighting, and a Coanda vacuum page turner.",
+        "hwSpecs": "Mini LED · Coanda Vacuum · HC-SR04",
+        "hwBadge": "Hands-Free Scan",
+        "rightLabel": "02 · Device OCR & TTS Flow",
+        "rightTag": "WebSocket Control",
+        "deviceFlowTitle": "Scan physical books, listen automatically.",
+        "deviceFlowDesc": "Place a book on the cradle and start a session from the web dashboard, and capture, OCR, neural speech, and page turning run automatically.",
+        "deviceSteps": {
+          "s1Title": "Automated Capture & Page Turning",
+          "s1Desc": "Dual cameras photograph left & right pages under adaptive Mini LED lighting, while the Coanda vacuum turns to the next spread.",
+          "s2Title": "Cloud OCR & Neural Voice Synthesis",
+          "s2Desc": "Captured pages are preprocessed in the cloud for OCR text extraction and natural Indonesian or English neural speech.",
+          "s3Title": "Play on Device Speaker & Web",
+          "s3Desc": "Audio plays automatically on the device speaker with 0.75×–1.5× speed control, and saves full text, PDF, and audio to History."
+        },
+        "deviceFlowMeta": "WebSocket · Speaker & Web",
+        "deviceFlowCta": "Open Device Dashboard"
+      },
+      "directUpload": {
+        "label": "03 · Direct Web Upload",
+        "tag": "No Device Needed",
+        "title": "Have a PDF or page photo? Upload it directly on the web.",
+        "desc": "No physical hardware required. Drop any document from your laptop or phone for instant OCR text extraction and natural neural speech.",
+        "steps": {
+          "s1Title": "Upload PDF & Images (PNG, JPG)",
+          "s1Desc": "Supports single book pages as well as multi-page PDF documents right from your browser.",
+          "s2Title": "OCR Extraction & Neural Voices",
+          "s2Desc": "Choose Auto, Indonesian, or English detection with natural female or male neural speech.",
+          "s3Title": "Replay & Control Visibility",
+          "s3Desc": "Listen directly in the browser, save to Reading History, and choose Private or Public access."
+        },
+        "formatsLabel": "PDF · PNG · JPG",
+        "cta": "Try Document Upload"
+      }
+    },
+    "why": {
+      "label": "Background",
+      "title": "Why we built Smart Reading.",
+      "stat": "2.2B",
+      "statCaption": "people worldwide live with visual impairment (WHO / Manirajee et al., 2024).",
+      "points": {
+        "p1": {
+          "title": "Braille & audiobooks fall short",
+          "desc": "High production costs, bulky volumes, and copyright hurdles leave most printed textbooks unavailable."
+        },
+        "p2": {
+          "title": "Costly tools & manual apps",
+          "desc": "Commercial readers are expensive, while phone apps still require manual framing, lighting, and page flipping."
+        },
+        "p3": {
+          "title": "Dependence on sighted help",
+          "desc": "Interviews at UIN Jakarta show many printed modules still require someone else to read them aloud."
+        }
+      }
+    },
+    "system": {
+      "label": "The System",
+      "title": "Four capabilities working as one.",
+      "hardware": {
+        "tag": "01 · Hardware & Automation",
+        "title": "Hands-free physical scanning",
+        "desc": "Raspberry Pi 4 Model B with dual cameras, adaptive Mini LED lighting, and a Linear Book Scanner using a Coanda-effect vacuum blower, DC gearbox motor, limit switches, and HC-SR04 sensor.",
+        "chips": ["Raspberry Pi 4B", "Dual Camera", "Coanda Vacuum Turner", "Adaptive Mini LED"]
+      },
+      "pipeline": {
+        "tag": "02 · Vision & Neural Voice",
+        "title": "Clean OCR into natural speech",
+        "desc": "Image preprocessing (CLAHE, Adaptive Gaussian Thresholding, spine cropping) feeds confidence-filtered OCR (≥60) and Microsoft Edge-TTS neural voices.",
+        "chips": ["CLAHE + Thresholding", "Confidence ≥ 60", "Edge-TTS Neural", "ID & EN Voices"]
+      },
+      "cloud": {
+        "tag": "03 · Cloud IoT & Device Control",
+        "title": "Control your device from any browser",
+        "desc": "Pair your Smart Reading Device via WebSocket to start scans, control playback, speed (0.75x–1.5x), speaker volume, and automated page turns in real time.",
+        "chips": ["WebSocket Remote", "0.75x–1.5x Speed", "Real-Time Sync", "Screen-Reader Ready"]
+      },
+      "directUpload": {
+        "tag": "04 · Web Document Studio (No Device Required)",
+        "title": "Upload documents directly on the web",
+        "desc": "Away from the hardware? Upload multi-page PDF files or book page photos (PNG/JPG) directly in the web app for instant OCR & neural speech, complete with language, voice, Private/Public visibility, and saved audio history.",
+        "chips": ["PDF & Image Upload", "No Hardware Needed", "Private / Public Access", "Cloud Audio History"]
+      }
+    },
+    "results": {
+      "label": "V-Model Validation",
+      "title": "Tested end-to-end.",
+      "items": {
+        "flip": {
+          "value": "93.33%",
+          "label": "Auto Page Flip",
+          "note": "14 of 15 trials · Coanda vacuum"
+        },
+        "tests": {
+          "value": "303/303",
+          "label": "V-Model Tests",
+          "note": "100% unit & integration pass"
+        },
+        "a11y": {
+          "value": "100",
+          "label": "Accessibility",
+          "note": "Lighthouse score · screen readers"
+        },
+        "sus": {
+          "value": "75",
+          "label": "SUS Usability (Good)",
+          "note": "CER 15.74% · WER 21.75%"
+        }
+      }
+    },
+    "cta": {
+      "title": "Try the Smart Reading web platform.",
+      "subtitle": "Upload a page or PDF for instant OCR-to-Speech, or connect your Smart Reading Device.",
+      "primary": "Create account",
+      "secondary": "Sign in",
+      "dashboard": "Open Dashboard"
+    },
+    "footer": {
+      "title": "Smart Reading Device",
+      "credit": "Assistive Book Reading Platform · IoT, OCR & Neural TTS · {{year}}"
+    }
+  },
+  "about": {
+    "skipToContent": "Skip to main content",
+    "nav": {
+      "home": "Home",
+      "about": "About Us"
+    },
+    "hero": {
+      "eyebrow": "About Smart Reading",
+      "title": "Building independent access to literacy for everyone.",
+      "subtitle": "Smart Reading bridges the accessibility gap for printed books and digital documents by combining an automated assistive book scanner, accurate OCR, and natural neural speech."
+    },
+    "mission": {
+      "label": "Story & Mission",
+      "title": "Started as an undergraduate thesis, grown into an assistive reading platform.",
+      "p1": "Smart Reading began as Muhamad Khoiri Tahmid's undergraduate thesis (Skripsi), tackling the accessibility gap in printed books for visually impaired readers, where Braille and audiobooks remain scarce and commercial reading machines are expensive.",
+      "p2": "From that initial thesis prototype, it evolved into a complete ecosystem: an automated Raspberry Pi book scanner that captures and turns pages hands-free, paired with a screen-reader-friendly cloud web platform that also supports direct PDF and image uploads from any browser without hardware."
+    },
+    "values": {
+      "label": "Our Principles",
+      "title": "Designed around independence.",
+      "items": {
+        "v1": {
+          "title": "Accessibility First",
+          "desc": "Every web interface is crafted for screen readers and full keyboard navigation, achieving a 100 Lighthouse Accessibility score."
+        },
+        "v2": {
+          "title": "Flexible: Device & Web",
+          "desc": "Pair with the automated scanner for physical books, or upload PDFs and page photos directly in your browser anytime."
+        },
+        "v3": {
+          "title": "Validated End-to-End",
+          "desc": "Built with V-Model Validation covering automated page turning, OCR-TTS pipeline accuracy, and real usability testing (SUS)."
+        }
+      }
+    },
+    "ecosystem": {
+      "label": "Our Ecosystem",
+      "title": "One platform for hardware automation and web studio.",
+      "desc": "Smart Reading connects a Linear Book Scanner device with cloud OCR and Microsoft Edge-TTS neural voices so readers can listen, adjust playback speed, and revisit full reading history in text, PDF, and audio formats.",
+      "highlights": [
+        "Raspberry Pi 4B with dual cameras, adaptive Mini LED lighting, and a Coanda vacuum page turner",
+        "Image preprocessing pipeline, Indonesian & English OCR, and natural male & female neural voices",
+        "Real-time WebSocket device control plus direct browser document upload (PDF, PNG, JPG) with no hardware required"
+      ]
+    },
+    "team": {
+      "label": "Team & Advisors",
+      "title": "The people behind Smart Reading.",
+      "desc": "Started as an undergraduate thesis guided by faculty advisors and continuously expanded into a full IoT, OCR-TTS, and accessible web ecosystem.",
+      "lecturersLabel": "Faculty Advisors & Research Contributors",
+      "informantLabel": "Visually Impaired Informant & User Needs Advisor",
+      "developerLabel": "Developer",
+      "members": {
+        "nenny": {
+          "name": "Dr. Nenny Anggraini, S.Kom., M.T.",
+          "role": "Thesis Advisor I & Research Coordinator"
+        },
+        "nashrul": {
+          "name": "Ir. Nashrul Hakiem, S.Si., M.T., Ph.D.",
+          "role": "Thesis Advisor II"
+        },
+        "luh": {
+          "name": "Luh Kesuma Wardhani, M.T.",
+          "role": "Lecturer & Research Contributor"
+        },
+        "rayhan": {
+          "name": "Rayhan Naufaldi Hidayat, S.H., M.H.",
+          "role": "Visually Impaired Informant · Lecturer, Faculty of Sharia and Law",
+          "note": "Provided firsthand insights on printed book barriers and practical user requirements for visually impaired readers."
+        },
+        "khoiri": {
+          "name": "Muhamad Khoiri Tahmid",
+          "role": "Developer · IoT Hardware, Backend, OCR-TTS & Web"
+        }
+      }
+    },
+    "contact": {
+      "label": "Contact & Repositories",
+      "title": "Get in touch or explore the source code.",
+      "desc": "Have questions, feedback, or want to collaborate on assistive reading technology? Reach out via email or browse the GitHub repositories.",
+      "emailLabel": "Developer Email",
+      "emailAction": "Send Email",
+      "reposLabel": "GitHub Repositories",
+      "repos": {
+        "web": "React Router web app, device dashboard, & direct document upload studio",
+        "be": "Backend API, reading sessions, authentication, & WebSocket server",
+        "ocrTts": "Image preprocessing, OCR extraction, & neural TTS synthesis service",
+        "device": "Raspberry Pi 4B controller, dual-camera capture, & automated page turner"
+      }
+    },
+    "cta": {
+      "title": "Ready to try Smart Reading?",
+      "subtitle": "Upload a PDF or book page directly on the web, or connect your Smart Reading Device.",
+      "primary": "Start using web app",
+      "dashboard": "Open Dashboard",
+      "backHome": "Back to Home"
+    }
+  },
+  "dashboardSkeleton": {
+    "pairedTitle": "No active reading session yet",
+    "unpairedTitle": "Connect a device session to unlock the workspace",
+    "pairedDesc": "Start a reading session to load OCR preview, device controls, and live telemetry.",
+    "unpairedDesc": "Reading preview, device controls, and telemetry stay paused until a device session is connected."
   }
 }

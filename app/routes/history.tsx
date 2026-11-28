@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useRevalidator } from "react-router";
 import { HistoryTable } from "~/features/history/components/history-table";
+import { useDevice } from "~/hooks/use-device-context";
 import { CustomApiError } from "~/lib/api-client";
 import {
   deleteHistory,
@@ -32,6 +33,7 @@ export async function clientLoader() {
 
 export default function HistoryRoute({ loaderData }: Route.ComponentProps) {
   const { revalidate } = useRevalidator();
+  const { user } = useDevice();
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -80,6 +82,7 @@ export default function HistoryRoute({ loaderData }: Route.ComponentProps) {
   return (
     <HistoryTable
       items={loaderData.items}
+      currentUser={user}
       onRetry={(id) => void handleRetry(id)}
       onDelete={(id) => void handleDelete(id)}
       onMerge={handleMerge}

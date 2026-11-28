@@ -39,6 +39,7 @@ function toReadingHistory(row: ReadingHistoryResponse): ReadingHistory {
     title: row.name || "Untitled Scan",
     collectionName: row.collectionName ?? null,
     visibility: row.visibility ?? "PUBLIC",
+    createdByUserId: row.createdByUserId ?? null,
     createdByDeviceId: row.createdByDeviceId ?? null,
     deviceSerial,
     reader: row.createdByUser?.name || "—",

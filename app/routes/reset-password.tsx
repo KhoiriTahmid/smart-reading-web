@@ -69,7 +69,7 @@ export default function ResetPasswordRoute() {
 
   return (
     <AuthShell>
-      <div className="border-line bg-card rounded-3xl border p-6 shadow-[0_24px_70px_-36px_rgba(15,23,42,0.35)] sm:p-8">
+      <div className="border-line bg-card rounded-2xl border p-6 shadow-[0_2px_20px_-10px_rgba(18,21,28,0.08)] sm:p-8">
         <h2 className="text-2xl font-bold tracking-tight">
           {t("auth.resetPassword.title")}
         </h2>
