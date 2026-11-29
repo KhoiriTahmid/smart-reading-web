@@ -1,5 +1,4 @@
 import { apiFetch } from "~/lib/api-client";
-import { delay, USE_MOCK } from "~/lib/env";
 import { PATHS } from "./paths";
 
 export interface DashboardSummary {
@@ -12,14 +11,6 @@ export interface DashboardSummary {
 }
 
 export async function getDashboardSummary(): Promise<DashboardSummary> {
-  if (USE_MOCK) {
-    await delay(100);
-    return {
-      backend: { healthy: true, latencyMs: 12, ocrServiceHealthy: true },
-      queueTasks: 0,
-    };
-  }
-
   const start = performance.now();
   try {
     const summary = await apiFetch<DashboardSummary>(PATHS.dashboard);

@@ -1,7 +1,5 @@
 // app/services/roles.service.ts
 import { apiFetch } from "~/lib/api-client";
-import { delay, USE_MOCK } from "~/lib/env";
-import { db } from "~/mocks/db";
 import type { PermissionKey, Role } from "~/types/domain";
 import { PATHS } from "./paths";
 
@@ -34,10 +32,6 @@ function toRole(raw: RawRole): Role {
 }
 
 export async function getRoles(): Promise<Role[]> {
-  if (USE_MOCK) {
-    await delay();
-    return structuredClone(db.roles);
-  }
   const response = await apiFetch<RolesResponse>(`${PATHS.roles}?limit=100`);
   const items = Array.isArray(response) ? response : (response?.results ?? []);
   return items.map(toRole);
@@ -48,17 +42,6 @@ export async function updateRolePermissions(
   permissionsPatch: Partial<Record<PermissionKey, boolean>>,
   currentPermissions?: Record<PermissionKey, boolean>,
 ): Promise<void> {
-  if (USE_MOCK) {
-    await delay(150);
-    const role = db.roles.find((r) => r.id === roleId);
-    if (!role || role.locked) return;
-    role.permissions = {
-      ...role.permissions,
-      ...permissionsPatch,
-    } as Record<PermissionKey, boolean>;
-    return;
-  }
-
   let basePermissions = currentPermissions;
   if (!basePermissions) {
     const existing = await apiFetch<RawRole>(`${PATHS.roles}/${roleId}`);

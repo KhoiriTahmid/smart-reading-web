@@ -1,23 +1,19 @@
 import { useEffect, useRef } from "react";
 import { API_BASE_URL } from "~/lib/api-client";
 import { ReconnectingWebSocketClient } from "~/lib/ws-client";
-import { MockDeviceSocket } from "~/mocks/device.mock";
 import { useDeviceStore } from "~/stores/device.store";
 import type { PiCommand, PiMessage } from "~/types/device";
 
 export function useDeviceSocket(serialNumber?: string | null) {
   const { setStatus, setState, patchState, pushTelemetry, status } =
     useDeviceStore();
-  const clientRef = useRef<
-    ReconnectingWebSocketClient | MockDeviceSocket | null
-  >(null);
+  const clientRef = useRef<ReconnectingWebSocketClient | null>(null);
 
   useEffect(() => {
-    const isMock = import.meta.env.VITE_USE_MOCK === "true";
     const trimmedSerial = serialNumber?.trim() || "";
 
     // If this user account has not paired any device, keep status "closed" and do not subscribe
-    if (!isMock && !trimmedSerial) {
+    if (!trimmedSerial) {
       setStatus("closed");
       return;
     }
@@ -26,13 +22,9 @@ export function useDeviceSocket(serialNumber?: string | null) {
       import.meta.env.VITE_WS_URL ||
       `${API_BASE_URL.replace(/^http/, "ws")}/ws`;
     const separator = baseWs.includes("?") ? "&" : "?";
-    const wsUrl = `${baseWs}${separator}role=client${
-      trimmedSerial ? `&serial=${encodeURIComponent(trimmedSerial)}` : ""
-    }`;
+    const wsUrl = `${baseWs}${separator}role=client&serial=${encodeURIComponent(trimmedSerial)}`;
 
-    const client = isMock
-      ? new MockDeviceSocket()
-      : new ReconnectingWebSocketClient(wsUrl);
+    const client = new ReconnectingWebSocketClient(wsUrl);
 
     client.onStatus = (nextStatus) => {
       // Only mark "open" when the physical device confirms connection via status/telemetry/state
@@ -45,7 +37,7 @@ export function useDeviceSocket(serialNumber?: string | null) {
 
     client.onMessage = (msg: PiMessage) => {
       if (import.meta.env.DEV) {
-        console.log("[WS/Mock Device Message]:", msg);
+        console.log("[WS Device Message]:", msg);
       }
       if (msg.type === "telemetry") {
         setStatus("open");

@@ -1,7 +1,5 @@
 // app/services/history.service.ts
 import { apiFetch } from "~/lib/api-client";
-import { delay, USE_MOCK } from "~/lib/env";
-import { db } from "~/mocks/db";
 import type {
   ReadingHistory,
   ReadingHistoryResponse,
@@ -63,10 +61,6 @@ function toReadingHistory(row: ReadingHistoryResponse): ReadingHistory {
 export async function getHistory(options?: {
   source?: "device" | "web";
 }): Promise<ReadingHistory[]> {
-  if (USE_MOCK) {
-    await delay();
-    return structuredClone(db.history);
-  }
   const sourceParam = options?.source ? `&source=${options.source}` : "";
   const response = await apiFetch<HistoryListResponse>(
     `${PATHS.history}?limit=100${sourceParam}`,
@@ -78,12 +72,6 @@ export async function getHistory(options?: {
 export async function getHistoryDetail(
   historyId: string,
 ): Promise<ReadingHistory> {
-  if (USE_MOCK) {
-    await delay(150);
-    const found = db.history.find((h) => h.id === historyId);
-    if (!found) throw new Error("Not found");
-    return structuredClone(found);
-  }
   const row = await apiFetch<ReadingHistoryResponse>(
     `${PATHS.history}/${historyId}`,
   );
@@ -99,21 +87,6 @@ export async function updateHistory(
     remark?: string;
   },
 ): Promise<void> {
-  if (USE_MOCK) {
-    await delay(150);
-    const item = db.history.find((h) => h.id === historyId);
-    if (item) {
-      if (payload.name !== undefined) item.title = payload.name;
-      if (payload.collectionName !== undefined) {
-        item.collectionName = payload.collectionName;
-      }
-      if (payload.visibility !== undefined) {
-        item.visibility = payload.visibility;
-      }
-      if (payload.remark !== undefined) item.remark = payload.remark;
-    }
-    return;
-  }
   await apiFetch<unknown>(`${PATHS.history}/${historyId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -124,27 +97,6 @@ export async function updateHistory(
 export async function mergeHistories(
   input: MergeHistoryInput,
 ): Promise<ReadingHistory> {
-  if (USE_MOCK) {
-    await delay(250);
-    const selected = db.history.filter((h) => input.historyIds.includes(h.id));
-    const merged: ReadingHistory = {
-      id: `merged-${Date.now()}`,
-      title: input.targetName,
-      collectionName: input.collectionName ?? null,
-      reader: selected[0]?.reader ?? "Reader",
-      pageCount: selected.reduce((sum, s) => sum + (s.pageCount ?? 1), 0),
-      extractedText: selected
-        .map((s) => s.extractedText ?? s.title)
-        .join("\n\n"),
-      readAt: new Date().toISOString(),
-      status: "done",
-    };
-    if (input.deleteOriginals) {
-      db.history = db.history.filter((h) => !input.historyIds.includes(h.id));
-    }
-    db.history.unshift(merged);
-    return structuredClone(merged);
-  }
   const row = await apiFetch<ReadingHistoryResponse>(`${PATHS.history}/merge`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -154,23 +106,12 @@ export async function mergeHistories(
 }
 
 export async function retryHistory(historyId: string): Promise<void> {
-  if (USE_MOCK) {
-    await delay(300);
-    const item = db.history.find((h) => h.id === historyId);
-    if (item) item.status = "done";
-    return;
-  }
   await apiFetch<ReadingHistoryResponse>(`${PATHS.history}/${historyId}/retry`, {
     method: "POST",
   });
 }
 
 export async function deleteHistory(historyId: string): Promise<void> {
-  if (USE_MOCK) {
-    await delay(200);
-    db.history = db.history.filter((h) => h.id !== historyId);
-    return;
-  }
   await apiFetch<unknown>(`${PATHS.history}/${historyId}`, {
     method: "DELETE",
   });

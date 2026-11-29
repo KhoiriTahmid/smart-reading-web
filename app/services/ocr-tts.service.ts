@@ -1,6 +1,5 @@
 // app/services/ocr-tts.service.ts
 import { apiFetch, apiFetchForm } from "~/lib/api-client";
-import { delay, USE_MOCK } from "~/lib/env";
 import type {
   OcrLang,
   ReadingHistoryResponse,
@@ -9,11 +8,6 @@ import type {
 } from "~/types/domain";
 import { PATHS } from "./paths";
 
-const SAMPLE = {
-  id: "Bab satu. Sudah menjadi kebenaran umum bahwa seorang pria lajang yang berkecukupan pasti sedang mencari seorang istri.",
-  en: "Chapter one. It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
-};
-
 export async function createOcrTtsJob(
   file: File,
   voice: TtsVoice,
@@ -21,23 +15,6 @@ export async function createOcrTtsJob(
   lang: OcrLang = "id",
   visibility: ReadingVisibility = "PRIVATE",
 ): Promise<ReadingHistoryResponse> {
-  if (USE_MOCK) {
-    await delay(1200);
-    return {
-      historyId: `mock-${Date.now()}`,
-      name: name ?? file.name,
-      visibility,
-      extractedText: lang === "en" ? SAMPLE.en : SAMPLE.id,
-      audioUrl: "",
-      imageUrl: null,
-      voice,
-      status: "COMPLETED",
-      remark: null,
-      errorMessage: null,
-      createdAt: new Date().toISOString(),
-    };
-  }
-
   const form = new FormData();
   form.append("file", file);
   form.append("voice", voice);
